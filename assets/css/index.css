@@ -189,8 +189,8 @@ li.article {
     grid-template-rows: calc(1lh + 0.5em) 1fr min-content;
     grid-template-areas:
         "type desc"
-        "preview desc"
-        "preview icons";
+        "type desc"
+        "type icons";
     column-gap: 1em;
     align-content: center;
     grid-auto-flow: column;
@@ -234,17 +234,28 @@ ul#publication-list > li {
     content: '”';
 }
 
-.paper-type {
+.paper-preview-holder {
     grid-area: type;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+}
+
+.paper-type {
     border-right: 1px solid black;
     border-bottom: 1px solid black;
     align-items: center;
     display: flex;
     justify-content: center;
-    width: 100%;
     font-weight: bold;
     background: #000;
     color: #fff;
+
+    &:only-child {
+        flex-grow: 1;
+    }
 }
 
 .paper-type.inproceedings {
@@ -263,13 +274,12 @@ ul#publication-list > li {
 }
 
 .paper-preview {
-    grid-area: preview;
     display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;
     aspect-ratio: 0.7071;
-    border: 1px solid black;
+    border-right: 1px solid black;
 }
 
 li.article > .paper-preview {

@@ -16,6 +16,7 @@ div#box-holder {
     flex: 0 0 8em;
     align-self: center;
     aspect-ratio: 5 / 7.071;
+    border: 1px solid black;
 }
 
 main {

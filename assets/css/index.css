@@ -49,7 +49,7 @@ hr {
     margin: 1rem 0;
 }
 
-main > hr {
+main>hr {
     margin: 1.5rem 0;
 }
 
@@ -158,18 +158,19 @@ div#icon-holder {
     justify-content: center;
 }
 
-.icon > svg {
+.icon>svg {
     display: inline-block;
     height: 1em;
 }
 
-div#icon-holder > div.social {
+div#icon-holder>div.social {
     font-size: 0.7em;
 }
 
 /*Publication list*/
 
-ul#publication-list, ul#publication-list ul {
+ul#publication-list,
+ul#publication-list ul {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -202,23 +203,23 @@ li.article a.article-title {
     font-size: 1.5em;
 }
 
-li.article > div.icons {
+li.article>div.icons {
     grid-area: icons;
     text-align: right;
     font-size: 1.25em;
 }
 
-li.article > div.icons > a {
+li.article>div.icons>a {
     vertical-align: middle;
 }
 
-li.article > div.icons > a.more {
+li.article>div.icons>a.more {
     padding: 0 0.3em;
     background: var(--color-link);
     color: var(--color-text-bg);
 }
 
-ul#publication-list > li {
+ul#publication-list>li {
     margin-bottom: 1em;
 }
 
@@ -241,10 +242,10 @@ ul#publication-list > li {
     flex-direction: column;
     flex-wrap: nowrap;
     justify-content: space-between;
+    border-right: 1px solid black;
 }
 
 .paper-type {
-    border-right: 1px solid black;
     border-bottom: 1px solid black;
     align-items: center;
     display: flex;
@@ -252,6 +253,7 @@ ul#publication-list > li {
     font-weight: bold;
     background: #000;
     color: #fff;
+
 
     &:only-child {
         flex-grow: 1;
@@ -276,13 +278,12 @@ ul#publication-list > li {
 .paper-preview {
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    aspect-ratio: 0.7071;
-    border-right: 1px solid black;
+    height: 100%;
 }
 
-li.article > .paper-preview {
+li.article>.paper-preview {
     border: 0;
     border-right: 1px solid black;
     height: 100%;
@@ -296,19 +297,10 @@ li.article > .paper-preview {
     margin-right: 0.5em;
 }
 
-.paper-preview > * {
+.paper-preview>* {
     width: 100%;
     height: auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.paper-preview > .text {
-    color: #888;
-    transform: rotate(-54.74deg) translateY(-0.1em);
-    font-size: 1.5em;
-    overflow-wrap: normal;
+    outline: 1px dashed rgb(0 0 0 / 30%);
 }
 
 /* Box header */

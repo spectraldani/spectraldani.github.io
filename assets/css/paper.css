@@ -17,6 +17,11 @@ div#box-holder {
     align-self: center;
     aspect-ratio: 5 / 7.071;
     border: 1px solid black;
+    align-items: center;
+
+    &>* {
+        outline: none;
+    }
 }
 
 main {

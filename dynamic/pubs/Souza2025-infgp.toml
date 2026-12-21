@@ -1,0 +1,33 @@
+'@type' = "publication"
+title = "Infinite Neural Operators: {G}aussian processes on functions"
+url = "https://proceedings.neurips.cc/paper_files/paper/2025/hash/bb74d3d956cc960f693716b3595593d7-Abstract-Conference.html"
+arxiv = "2510.16675"
+date = "2025-12"
+type = "inproceedings"
+booktitle = "Advances in Neural Information Processing Systems ({NeurIPS})"
+volume = "38"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Yuchen"
+family = "Zhu"
+
+[[author]]
+given = "Jake"
+family = "Cunningham"
+
+[[author]]
+given = "Yuri F."
+family = "Saporito"
+
+[[author]]
+given = "Diego"
+family = "Mesquita"
+
+[[author]]
+given = "Marc Peter"
+family = "Deisenroth"

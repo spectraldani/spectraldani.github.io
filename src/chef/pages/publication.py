@@ -1,0 +1,88 @@
+from __future__ import annotations
+
+from importlib.resources import files
+from pathlib import PurePosixPath
+from typing import Any, cast
+
+import bs4
+
+from chef.components import Component
+from chef.pages.environment import Environment
+from chef.pages.html import Html
+from chef.pages.node import Node, Page
+from chef.pages.person import Person
+from chef.references import BibEntry, parse_dict
+from chef.util import make_soup, parse_markdown
+
+__all__ = ["_class"]
+
+TEMPLATE_STR = files("chef.templates").joinpath("paper.html").read_text(encoding="utf-8")
+
+
+class Publication(Page):
+    def __init__(
+        self,
+        key: PurePosixPath,
+        metadata: dict[str, Any],
+        entry: BibEntry,
+        dependencies: frozenset[PurePosixPath],
+        html_body: Html,
+    ):
+        super().__init__(key, metadata=metadata, dependencies=dependencies)
+        self.entry = entry
+        self.html_body = html_body
+
+    def __repr__(self) -> str:
+        return f"Publication({self.entry!r})"
+
+    @classmethod
+    def load(
+        cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None = None
+    ) -> tuple[Publication, tuple[Node, ...]]:
+        dependencies = {PurePosixPath("/people")}
+        depends_on = metadata.pop("depends_on", [])
+        dependencies.update(PurePosixPath(dep) for dep in depends_on)
+
+        entry = parse_dict(metadata)
+        blog_html = (parse_markdown(body) if body else "").strip()
+
+        soup = Component.process_html_template(
+            TEMPLATE_STR,
+            slot_values={"extra_content": make_soup(blog_html)},
+            format_values={
+                "key": str(key),
+                "title": str(entry.title),
+                "authors": '<span id="authors">',
+                "description": "MISSING",  # TODO
+                "extra_lang": "en-US",
+            },
+        )
+
+        html_doc, nodes_to_add = Html.load_soup(key / "inner", {}, soup)
+        dependencies.update(html_doc.dependencies)
+
+        return cls(
+            key=key,
+            metadata={"has_body": bool(blog_html)},
+            entry=entry,
+            dependencies=frozenset(dependencies),
+            html_body=html_doc,
+        ), nodes_to_add
+
+    def render(self, environment: Environment) -> str:
+        me = cast(Person, environment[PurePosixPath("people/me")][0])
+        if self.metadata["has_body"] or me.is_named(self.entry.author[0]):
+            authors_span = cast(bs4.Tag, self.html_body.soup.find("span", id="authors"))
+            authors = [f"<b>{author}</b>" if me.is_named(author) else str(author) for author in self.entry.author]
+
+            if len(authors) > 1:
+                authors = " and ".join((", ".join(authors[:-1]), authors[-1]))
+            else:
+                authors = authors[0]
+            authors_span.replace_with(make_soup(authors))
+            return self.html_body.render(environment)
+        else:
+            return ""
+
+
+_class = Publication

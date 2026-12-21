@@ -1,0 +1,20 @@
+'@type' = "publication"
+title = "Contributions on latent projections for {Gaussian} process modeling"
+url = "http://www.repositorio.ufc.br/handle/riufc/55580"
+date = "2020"
+type = "mathesis"
+institution = "Universidade Federal do Ceará"
+
+[[author]]
+given = "Daniel Augusto Ramos Macedo Antunes"
+prefix = "de"
+family = "Souza"
+
+
+[[supervisor]]
+given = "João Paulo"
+family = "Gomes"
+
+[[supervisor]]
+given = "César Lincoln C."
+family = "Mattos"

@@ -1,0 +1,23 @@
+'@type' = "publication"
+title = "Deep {Mahalanobis} {Gaussian} Process"
+url = "https://gp-seminar-series.github.io/neurips-2022/assets/camera_ready/57.pdf"
+date = "2022-12-02"
+type = "workshop"
+booktitle = "NeurIPS Workshop on Gaussian Processes, Spatiotemporal Modeling, and Decision-making Systems"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Diego"
+family = "Mesquita"
+
+[[author]]
+given = "César Lincoln C."
+family = "Mattos"
+
+[[author]]
+given = "João Paulo"
+family = "Gomes"

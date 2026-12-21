@@ -1,0 +1,18 @@
+'@type' = "publication"
+title = "Interpretable deep {Gaussian} processes for geospatial tasks"
+date = "2024-04"
+type = "workshop"
+booktitle = "Climate Informatics 2024"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Daniel"
+family = "Giles"
+
+[[author]]
+given = "Marc Peter"
+family = "Deisenroth"

@@ -1,0 +1,28 @@
+'@type' = "publication"
+title = "{COBALT}: Censored Optimization and {Bayesian} Active Learning Techniques"
+url = "https://proceedings.mlr.press/v337/karlova26a.html"
+date = "2026-08"
+type = "inproceedings"
+booktitle = "Proceedings of the 42nd Conference on Uncertainty in Artificial Intelligence ({UAI})"
+# editor = ["Perković, Emilija", "Malinsky, Daniel"]
+pages = "2713--2743"
+publisher = "PMLR"
+series = "Proceedings of Machine Learning Research"
+volume = "337"
+
+[[author]]
+given = "Andrea"
+family = "Karlova"
+
+[[author]]
+given = "Rishabh"
+family = "Kabra"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Brooks"
+family = "Paige"

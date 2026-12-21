@@ -1,0 +1,23 @@
+'@type' = "publication"
+title = "Variational Inference with Censored {Gaussian} Process Regressors"
+date = "2024-07"
+url = "https://openreview.net/forum?id=Ohxy3YFsUm"
+type = "workshop"
+booktitle = "ICML 2024 Workshop on Structured Probabilistic Inference & Generative Modeling"
+
+[[author]]
+given = "Andrea"
+family = "Karlova"
+
+[[author]]
+given = "Rishabh"
+family = "Kabda"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Brooks"
+family = "Paige"

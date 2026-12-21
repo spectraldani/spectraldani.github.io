@@ -1,0 +1,81 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\documentclass[£{size},fleqn]{scrartcl}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{amsmath,mathtools,amsfonts} % Auto-loaded by below
+\usepackage{empheq,bm,amssymb} % Required
+\usepackage{amsthm,amscd} % Theorems and commutative diagrams
+
+\usepackage[active,textmath,displaymath,tightpage]{preview}
+
+\newcommand{\name}{\operatorname}
+\newcommand{\yestag}{\addtocounter{equation}{1}\tag{\theequation}}
+\newcommand{\remtag}[1]{\text{\phantom{(#1)}} \tag{#1}}
+\newcommand{\breakmathline}[2][0.5em]{\notag\mathrlap{#2}\hspace{#1}&\\*}
+
+%! region Delimiters
+\DeclarePairedDelimiter{\parens}{\lparen}{\rparen} % ( · )
+\DeclarePairedDelimiter{\bracks}{[}{]} % [ · ]
+\DeclarePairedDelimiterX{\iverson}[1]{[}{]}{\!\delimsize[#1\delimsize]\!} % ⟦ · ⟧
+\DeclarePairedDelimiter{\braces}{\{}{\}} % { · }
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil} % ⌈ · ⌉
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor} % ⌊ · ⌋
+\DeclarePairedDelimiter{\angles}{\langle}{\rangle} % < · >
+\DeclarePairedDelimiter{\verts}{\lvert}{\rvert} % | · |
+\DeclarePairedDelimiter{\Verts}{\lVert}{\rVert} % || · ||
+
+% Given versions
+\DeclarePairedDelimiterX{\parensgiven}[2]{\lparen}{\rparen}{#1\:\delimsize|\:#2} % ( · | · )
+\DeclarePairedDelimiterX{\bracksgiven}[2]{[}{]}{#1\:\delimsize|\:#2} % [ · | · ]
+\DeclarePairedDelimiterX{\bracesgiven}[2]{\{}{\}}{#1\:\delimsize|\:#2} % { · | · }
+
+% Useful renames
+\renewcommand{\det}{\verts*}
+\newcommand{\abs}{\verts*}
+\newcommand{\norm}{\Verts*}
+\newcommand{\inprod}{\angles*}
+\newcommand{\call}{\parens*}
+\newcommand{\callg}{\parensgiven*}
+\newcommand{\bcall}{\bracks*}
+\newcommand{\bcallg}{\bracksgiven*}
+%! endregion
+
+%! region Linear Algebra
+\newcommand{\T}{\intercal}
+\DeclareMathOperator{\Tr}{Tr}
+\renewcommand{\vec}{\bm}
+\newcommand{\mat}{\bm}
+\newcommand{\fun}{\mathrm}
+\newcommand{\vecfun}{\mathbf}
+\newcommand{\matfun}{\mathbf}
+\newcommand{\op}{}
+%! endregion
+
+%! region Stats
+\DeclareMathOperator{\kld}{KL}
+\DeclareMathOperator{\GPdist}{GP}
+\DeclareMathOperator{\Normaldist}{\mathcal{N}}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\cov}{cov}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\follows}{\sim}
+%! endregion
+
+%! region Elementary maths
+\newcommand{\blank}{\cdot}
+\newcommand{\set}{\mathcal}
+\renewcommand{\d}{\mathrm{d}}
+\newcommand{\Reals}{\mathbb{R}}
+\newcommand{\Nats}{\mathbb{N}}
+\newcommand{\Ints}{\mathbb{Z}}
+\newcommand{\Complex}{\mathbb{C}}
+\newcommand{\Torus}{\mathbb{T}}
+\newcommand{\LinearOps}{\mathcal{L}}
+\newcommand{\img}{i}
+\newcommand{\sinc}{\operatorname{sinc}}
+%! endregion
+
+\begin{document}
+    £body
+\end{document}

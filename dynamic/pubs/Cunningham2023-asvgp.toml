@@ -1,0 +1,30 @@
+'@type' = "publication"
+title = "Actually Sparse Variational {Gaussian} Processes"
+date = "2023-04-25"
+url = "https://proceedings.mlr.press/v206/cunningham23a.html"
+arxiv = "2304.05091"
+type = "inproceedings"
+booktitle = "26th International Conference on Artificial Intelligence and Statistics (AISTATS)"
+github = "https://github.com/HJakeCunningham/ASVGP"
+
+[[author]]
+given = "Harry Jake"
+family = "Cunningham"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "So"
+family = "Takao"
+
+[[author]]
+given = "Mark"
+prefix = "van der"
+family = "Wilk"
+
+[[author]]
+given = "Marc Peter"
+family = "Deisenroth"

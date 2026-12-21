@@ -1,0 +1,103 @@
+'@type' = "publication"
+title = "MatterGen2: Inverse design of inorganic materials with up to 100 atoms"
+arxiv = "2612.17224"
+date = "2026-12"
+type = "misc"
+
+[[author]]
+given = "Daniel"
+family = "Zügner"
+
+[[author]]
+given = "Andrew"
+family = "Fowler"
+
+[[author]]
+given = "Max"
+family = "Großmann"
+
+[[author]]
+given = "Daniel"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Bastiaan S."
+family = "Veeling"
+
+[[author]]
+given = "Cristiana"
+family = "Diaconu"
+
+[[author]]
+given = "Arnab"
+family = "Mondal"
+
+[[author]]
+given = "Yuhyun"
+family = "Cha"
+
+[[author]]
+given = "Rui"
+family = "Jiao"
+
+[[author]]
+given = "Yeqi"
+family = "Bai"
+
+[[author]]
+given = "Fabian L."
+family = "Thiemann"
+
+[[author]]
+given = "Rafał"
+family = "Karczewski"
+
+[[author]]
+given = "Rianne"
+prefix = "van den"
+family = "Berg"
+
+[[author]]
+given = "Luigi"
+family = "Carratino"
+
+[[author]]
+given = "Maik"
+family = "Riechert"
+
+[[author]]
+given = "Hannes"
+family = "Schulz"
+
+[[author]]
+given = "Deniz"
+family = "Gunceler"
+
+[[author]]
+given = "Ryota"
+family = "Tomioka"
+
+[[author]]
+given = "Roberto"
+family = "Sordillo"
+
+[[author]]
+given = "Rosa"
+family = "De Rosa"
+
+[[author]]
+given = "Shoko"
+family = "Ueda"
+
+[[author]]
+given = "Tian"
+family = "Xie"
+
+[[author]]
+given = "Claudio"
+family = "Zeni"
+
+[[author]]
+given = "Robert"
+family = "Pinsler"

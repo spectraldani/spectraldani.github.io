@@ -1,0 +1,36 @@
+'@type' = "publication"
+title = "When Can Proxies Improve the Sample Complexity of Preference Learning?"
+url = "https://openreview.net/forum?id=BMxcJwaKhr"
+arxiv = "2412.16475"
+date = "2025-07"
+type = "inproceedings"
+booktitle = "42nd International Conference on Machine Learning (ICML)"
+
+[[author]]
+given = "Yuchen"
+family = "Zhu"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Zhengyan"
+family = "Shi"
+
+[[author]]
+given = "Mengyue"
+family = "Yang"
+
+[[author]]
+given = "Pasquale"
+family = "Minervini"
+
+[[author]]
+given = "Alexander Nicholas"
+family = "D'Amour"
+
+[[author]]
+given = "Matt"
+family = "Kusner"

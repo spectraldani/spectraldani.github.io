@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import importlib
+import re
+import typing
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Mapping
+from pathlib import PurePosixPath
+from typing import Any, Self
+
+from bs4 import BeautifulSoup
+from bs4.element import PageElement, Tag
+
+from chef.pages import Environment, Node
+from chef.util import PoundTemplate, make_soup
+
+tag_regex = re.compile(r"dani-(.+)")
+
+
+class Component(ABC):
+    """
+    Base class for all components.
+    """
+
+    slots: tuple[tuple[Component, Tag], ...]
+    dependencies: frozenset[PurePosixPath]
+
+    def __init__(
+        self, slots: tuple[tuple[Component, Tag], ...] = (), dependencies: frozenset[PurePosixPath] = frozenset()
+    ):
+        self.slots = slots
+        self.dependencies = dependencies
+
+    @abstractmethod
+    def render(self, environment: Environment) -> PageElement:
+        """
+        Render the component to a BeautifulSoup Tag.
+        """
+        ...
+
+    @classmethod
+    def load(cls, tag: Tag) -> tuple[Self, tuple[Node, ...]]:
+        """
+        Load the component from the given tag and metadata.
+        """
+        attrs = typing.cast(dict[str, str | list[str]], tag.attrs)
+        children: list[PageElement] = []
+        named_slots: dict[str, PageElement | Iterable[PageElement]] = {}
+        for child in tag.children:
+            if isinstance(child, Tag) and (target := child.attrs.get("slot")):
+                assert type(target) is str
+                named_slots[target] = child
+            else:
+                children.append(child)
+        if len(children) > 0:
+            named_slots[""] = children
+
+        return cls._load(attrs, named_slots)
+
+    @classmethod
+    @abstractmethod
+    def _load(
+        cls, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
+    ) -> tuple[Self, tuple[Node, ...]]: ...
+
+    @staticmethod
+    def get_component(name: str) -> type[Component]:
+        """
+        Dynamically load a component class from the chef.components package.
+        """
+        module_name = f"chef.components.{name}"
+        try:
+            module = importlib.import_module(module_name)
+        except ModuleNotFoundError:
+            raise ValueError(f"Component {name} does not exist.")
+        if not hasattr(module, "_class"):
+            raise ValueError(f"Component {name} does not have a '_class' attribute.")
+        return module._class
+
+    @staticmethod
+    def process_html_template(
+        html_src: str,
+        slot_values: Mapping[str, PageElement | Iterable[PageElement]] = {},
+        format_values: dict[str, Any] | None = None,
+    ) -> BeautifulSoup:
+        if format_values:
+            soup = make_soup(PoundTemplate(html_src).substitute(format_values))
+        else:
+            soup = make_soup(html_src)
+        template_slots = {str(slot.attrs.get("name", "")): slot for slot in soup.find_all(name="slot")}
+        for name, value in slot_values.items():
+            if name in template_slots:
+                if not isinstance(value, Iterable):
+                    value = (value,)
+                template_slots[name].replace_with(*value)
+        for remaining_slot in soup.find_all(name="slot"):
+            remaining_slot.replace_with_children()
+        return soup
+
+
+def load_components(soup: BeautifulSoup) -> tuple[tuple[tuple[Component, Tag], ...], tuple[Node, ...]]:
+    components: list[tuple[Component, Tag]] = []
+    nodes_to_add_list: list[Node] = []
+    for to_load_tag in soup.find_all(name=tag_regex):
+        component_class = Component.get_component(tag_regex.match(to_load_tag.name).group(1))  # type: ignore
+        component_instance, nodes_to_add = component_class.load(to_load_tag)
+        components.append((component_instance, to_load_tag))
+        nodes_to_add_list.extend(nodes_to_add)
+    return tuple(components), tuple(nodes_to_add_list)

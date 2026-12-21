@@ -1,0 +1,32 @@
+'@type' = "publication"
+title = "Boosted {GFlowNets}: Improving Exploration via Sequential Learning"
+url = "https://proceedings.mlr.press/v300/dall-antonia26a.html"
+arxiv = "2511.09677"
+date = "2026-05"
+type = "inproceedings"
+booktitle = "Proceedings of The 29th International Conference on Artificial Intelligence and Statistics"
+pages = "2251--2259"
+publisher = "PMLR"
+series = "Proceedings of Machine Learning Research"
+volume = "300"
+
+[[author]]
+given = "Pedro"
+family = "Dall'Antonia"
+
+[[author]]
+given = "Tiago"
+family = "Silva"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "César Lincoln"
+family = "Mattos"
+
+[[author]]
+given = "Diego"
+family = "Mesquita"

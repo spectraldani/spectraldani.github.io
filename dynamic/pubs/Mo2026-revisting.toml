@@ -1,0 +1,25 @@
+'@type' = "publication"
+title = "Revisiting kernel complexity in {Gaussian} process regression: An empirical study on text-to-visual embedding mapping in fashion design"
+date = "2026-10"
+doi = "10.1016/j.neucom.2026.134304"
+github = "https://github.com/HumSCI2/GP-for-Fashion-Design"
+type = "article"
+journal = "Neurocomputing"
+volume = "699"
+
+[[author]]
+given = "Dongmei"
+family = "Mo"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Xingxing"
+family = "Zou"
+
+[[author]]
+given = "Waikeung"
+family = "Wong"

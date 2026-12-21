@@ -1,0 +1,29 @@
+'@type' = "publication"
+title = "Learning {GPLVM} with arbitrary kernels using the unscented transformation"
+url = "http://proceedings.mlr.press/v130/souza21a.html"
+arxiv = "1907.01867"
+date = "2021-04-13"
+type = "inproceedings"
+booktitle = "24th International Conference on Artificial Intelligence and Statistics ({AISTATS})"
+editor = ["Banerjee, Arindam", "Fukumizu, Kenji"]
+pages = "451--459"
+publisher = "PMLR"
+series = "Proceedings of Machine Learning Research"
+volume = "130"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Diego"
+family = "Mesquita"
+
+[[author]]
+given = "João Paulo"
+family = "Gomes"
+
+[[author]]
+given = "César Lincoln C."
+family = "Mattos"

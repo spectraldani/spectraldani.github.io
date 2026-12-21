@@ -1,0 +1,25 @@
+'@type' = "publication"
+title = "{No-PASt-BO}: Normalized Portfolio Allocation Strategy for {Bayesian} Optimization"
+doi = "10.1109/ICTAI.2019.00084"
+arxiv = "1908.00361"
+date = "2019"
+type = "inproceedings"
+booktitle = "2019 {IEEE} 31st International Conference on Tools with Artificial Intelligence ({ICTAI})"
+publisher = "{IEEE}"
+
+[[author]]
+given = "Thiago de Paula"
+family = "Vasconcelos"
+
+[[author]]
+given = "Daniel A. R. M. A."
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "César Lincoln C."
+family = "Mattos"
+
+[[author]]
+given = "João Paulo P."
+family = "Gomes"

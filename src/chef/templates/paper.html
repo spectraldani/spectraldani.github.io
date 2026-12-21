@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:dani="">
+<html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{title}</title>
-    <meta name="description" content="{description}">
+    <title>£{title}</title>
+    <meta name="description" content="£{description}">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{title}">
-    <!--    <meta property="og:url" content="https://spectral.space/pubs/{key}.html">-->
-    <meta property="og:description" content="{description}">
+    <meta property="og:title" content="£{title}">
+    <!--    <meta property="og:url" content="https://spectral.space/pubs/£{key}.html">-->
+    <meta property="og:description" content="£{description}">
     <!--  <meta property="og:image" content="https://spectral.space/icon/ogimage.jpg">-->
 
 
@@ -21,22 +22,26 @@
 
     <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
 </head>
+
 <body>
-<dani:sidebar>{extra_sidebar}</dani:sidebar>
-<main>
-    <div id="box-holder">
-        <div id="box-header">
-            {thumbnail_tag}
-            <div class="title-holder">
-                <h1 class="title">{title}</h1>
-                <span>{authors}</span>
-                <span class="links">{links}</span>
+    <dani-sidebar><slot name="extra-sidebar"></slot></dani-sidebar>
+    <main>
+        <div id="box-holder">
+            <div id="box-header">
+                <dani-paper_thumbnail src="£{key}"></dani-paper_thumbnail>
+                <div class="title-holder">
+                    <h1 class="title">£{title}</h1>
+                    <span>£{authors}</span>
+                    <span class="links">
+                        <slot name="links"></slot>
+                    </span>
+                </div>
+            </div>
+            <div lang="£{extra_lang}">
+                <slot name="extra_content"></slot>
             </div>
         </div>
-        <div lang="{extra_lang}">
-            {extra_content}
-        </div>
-    </div>
-</main>
+    </main>
 </body>
+
 </html>

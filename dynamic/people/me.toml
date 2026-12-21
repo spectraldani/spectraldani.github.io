@@ -1,0 +1,24 @@
+'@type' = "person"
+[name]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[aliases]]
+given = "Daniel"
+prefix = "de"
+family = "Souza"
+
+[[aliases]]
+given = "Daniel"
+family = "Souza"
+
+[[aliases]]
+given = "Daniel Augusto Ramos Macedo Antunes"
+prefix = "de"
+family = "Souza"
+
+[[aliases]]
+given = "Daniel A. R. M. A."
+prefix = "de"
+family = "Souza"

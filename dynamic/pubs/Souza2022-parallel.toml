@@ -1,0 +1,25 @@
+'@type' = "publication"
+title = "Parallel {MCMC} Without Embarrassing Failures"
+url = "https://proceedings.mlr.press/v151/de-souza22a.html"
+arxiv = "2202.11154"
+github = "https://github.com/spectraldani/pai"
+date = "2022-03-30"
+type = "inproceedings"
+booktitle = "25th International Conference on Artificial Intelligence and Statistics ({AISTATS})"
+
+[[author]]
+given = "Daniel Augusto"
+prefix = "de"
+family = "Souza"
+
+[[author]]
+given = "Diego"
+family = "Mesquita"
+
+[[author]]
+given = "Samuel"
+family = "Kaski"
+
+[[author]]
+given = "Luigi"
+family = "Acerbi"

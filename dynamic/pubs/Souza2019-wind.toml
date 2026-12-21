@@ -1,0 +1,23 @@
+'@type' = "publication"
+title = "Evaluation of Data Based Normal Behavior Models for Fault Detection in Wind Turbines"
+doi = "10.1109/bracis.2019.00156"
+date = "2019-10"
+type = "inproceedings"
+booktitle = "2019 8th Brazilian Conference on Intelligent Systems ({BRACIS})"
+publisher = "{IEEE}"
+
+[[author]]
+given = "Daniel"
+family = "Souza"
+
+[[author]]
+given = "Thiago"
+family = "Vasconcelos"
+
+[[author]]
+given = "César"
+family = "Mattos"
+
+[[author]]
+given = "João"
+family = "Gomes"

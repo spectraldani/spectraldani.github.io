@@ -1,0 +1,93 @@
+/* Box header */
+div#box-header {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    column-gap: 0.5em;
+}
+
+div#box-holder {
+    width: 100%;
+}
+
+.paper-preview {
+    width: auto;
+    height: auto;
+    flex: 0 0 8em;
+    align-self: center;
+    aspect-ratio: 5 / 7.071;
+    border: 1px solid black;
+    align-items: center;
+
+    &>* {
+        outline: none;
+    }
+}
+
+main {
+    display: flex;
+    align-items: center;
+}
+
+.title-holder {
+    text-align: center;
+    flex: 1 0 70%;
+}
+
+span.links {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    margin-top: 0.3em;
+    gap: 0.3em;
+}
+
+span.links a {
+    display: inline-flex;
+    align-items: center;
+}
+
+span.links a > svg {
+    margin-right: 0.3em;
+}
+
+figure > img {
+    width: 100%;
+}
+
+figcaption, caption {
+    text-align: center;
+    font-size: 0.8em;
+    caption-side: bottom;
+}
+
+figure.numbered figcaption::before {
+    font-weight: 700;
+    content: 'Figure ' counter(captions) ': ';
+}
+
+figure.numbered {
+    counter-increment: captions;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border-top: 1px solid rgb(0 0 0 / 10%);
+    text-align: center;
+}
+
+/* Math */
+img.math.display {
+    display: block;
+    margin: 0.5lh auto;
+}
+
+img.math {
+    font-size: 1.1em;
+}

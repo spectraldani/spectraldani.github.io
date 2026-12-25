@@ -11,10 +11,14 @@ from typing import Any, Self
 from bs4 import BeautifulSoup
 from bs4.element import PageElement, Tag
 
+from chef.html import TreePath, make_soup, tag_path
 from chef.pages import Environment, Node
-from chef.util import PoundTemplate, make_soup
+from chef.util import PoundTemplate
 
 tag_regex = re.compile(r"dani-(.+)")
+
+
+type SlotsType = tuple[tuple[Component, TreePath], ...]
 
 
 class Component(ABC):
@@ -22,11 +26,11 @@ class Component(ABC):
     Base class for all components.
     """
 
-    slots: tuple[tuple[Component, Tag], ...]
+    slots: tuple[tuple[Component, TreePath], ...]
     dependencies: frozenset[PurePosixPath]
 
     def __init__(
-        self, slots: tuple[tuple[Component, Tag], ...] = (), dependencies: frozenset[PurePosixPath] = frozenset()
+        self, slots: tuple[tuple[Component, TreePath], ...] = (), dependencies: frozenset[PurePosixPath] = frozenset()
     ):
         self.slots = slots
         self.dependencies = dependencies
@@ -98,12 +102,12 @@ class Component(ABC):
         return soup
 
 
-def load_components(soup: BeautifulSoup) -> tuple[tuple[tuple[Component, Tag], ...], tuple[Node, ...]]:
-    components: list[tuple[Component, Tag]] = []
+def load_components(soup: BeautifulSoup) -> tuple[SlotsType, tuple[Node, ...]]:
+    components: list[tuple[Component, TreePath]] = []
     nodes_to_add_list: list[Node] = []
     for to_load_tag in soup.find_all(name=tag_regex):
         component_class = Component.get_component(tag_regex.match(to_load_tag.name).group(1))  # type: ignore
         component_instance, nodes_to_add = component_class.load(to_load_tag)
-        components.append((component_instance, to_load_tag))
+        components.append((component_instance, tag_path(to_load_tag)))
         nodes_to_add_list.extend(nodes_to_add)
     return tuple(components), tuple(nodes_to_add_list)

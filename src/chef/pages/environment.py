@@ -7,11 +7,13 @@ from chef.pages.node import Node, resolve
 
 class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
     def __init__(self):
-        self._data: dict[str, Node | Environment] = {}
+        self._data: dict[str, tuple[Node, bytes] | Environment] = {}
 
     def __getitem__(self, key: PurePosixPath) -> tuple[Node, ...]:
-        path: list[Environment] = [self]
-        cursor: Node | Environment = path[0]
+        return tuple(node for node, _ in self.fetch(key))
+
+    def fetch(self, key: PurePosixPath) -> tuple[tuple[Node, bytes], ...]:
+        cursor: Environment | tuple[Node, bytes] = self
 
         for k in resolve(key):
             if not isinstance(cursor, Environment):
@@ -19,16 +21,11 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
             next_level = cursor._data.get(k)
             if next_level is None:
                 raise KeyError(f"Path {key} does not exist")
-            if isinstance(next_level, Node):
-                cursor = next_level
-            elif isinstance(next_level, Environment):
-                path.append(next_level)
-                cursor = next_level
+            cursor = next_level
 
-        if isinstance(cursor, Node):
+        if isinstance(cursor, tuple):
             return (cursor,)
-        else:
-            return tuple(cursor.recurse())
+        return tuple(cursor.recurse())
 
     def push(self, value: Node):
         parts = tuple(resolve(value.key))
@@ -46,15 +43,15 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
         final_key = parts[-1]
         if final_key in cursor._data:
             warnings.warn(f"{value.key} already exists, overwriting")
-        cursor._data[final_key] = value
+        cursor._data[final_key] = (value, value.hash().digest())
 
-    def recurse(self) -> Iterator[Node]:
+    def recurse(self) -> Iterator[tuple[Node, bytes]]:
         to_explore: list[Environment] = [self]
         while to_explore:
             current = to_explore.pop()
             for value in current._data.values():
-                if isinstance(value, Node):
-                    yield value
+                if isinstance(value, tuple):
+                    yield value[0], value[1]
                 elif isinstance(value, Environment):
                     to_explore.append(value)
 
@@ -63,10 +60,13 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
         while to_explore:
             path, cursor = to_explore.pop()
             for key, value in cursor._data.items():
-                if isinstance(value, Node):
+                if isinstance(value, tuple):
                     yield path / key
                 elif isinstance(value, Environment):
                     to_explore.append((path / key, value))
 
     def __len__(self) -> int:
         return sum(1 for _ in self)
+
+    def dump_hash(self) -> dict[PurePosixPath, bytes]:
+        return {node.key: hash_bytes for node, hash_bytes in self.recurse()}

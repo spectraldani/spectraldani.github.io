@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import copy
 from collections.abc import Iterable, Mapping
 from pathlib import PurePosixPath
 
 from bs4 import BeautifulSoup
-from bs4.element import PageElement, Tag
+from bs4.element import PageElement
 
 from chef.components import Component, load_components
+from chef.html import TreePath, path_to_tag
 from chef.pages import Environment, Node
 
 __all__ = ["Sidebar", "_class"]
@@ -32,10 +34,12 @@ TEMPLATE_STR = """<div id="sidebar">
 
 
 class Sidebar(Component):
+    soup: BeautifulSoup
+
     def __init__(
         self,
         soup: BeautifulSoup,
-        slots: tuple[tuple[Component, Tag], ...] = (),
+        slots: tuple[tuple[Component, TreePath], ...] = (),
         dependencies: frozenset[PurePosixPath] = frozenset(),
     ):
         super().__init__(slots, dependencies)
@@ -56,10 +60,11 @@ class Sidebar(Component):
         return cls(soup, slots, frozenset(d for c, _ in slots for d in c.dependencies)), nodes_to_add
 
     def render(self, environment: Environment) -> PageElement:
-        for component, tag in self.slots:
+        soup = copy.deepcopy(self.soup)
+        for component, tree_path in self.slots:
+            tag = path_to_tag(soup, tree_path)
             tag.replace_with(component.render(environment))
-        self.slots = ()
-        return self.soup
+        return soup
 
 
 _class = Sidebar

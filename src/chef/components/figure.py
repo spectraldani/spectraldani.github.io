@@ -6,14 +6,18 @@ from pathlib import PurePosixPath
 from bs4.element import PageElement, Tag
 
 from chef.components import Component
+from chef.html import make_soup, parse_markdown
 from chef.pages import Environment, Node
 from chef.pages.html import Html
-from chef.util import make_soup, parse_markdown
+from chef.util import FrozenDict
 
 __all__ = ["Figure", "_class"]
 
 
 class Figure(Component):
+    tag: Tag
+    caption: Html
+
     def __init__(self, src: str, caption: Html, numbered: bool = False, id: str | None = None):
         super().__init__(dependencies=caption.dependencies)
         soup = make_soup(f"""
@@ -40,7 +44,7 @@ class Figure(Component):
             fig_id = attrs["id"]
 
         caption_str = parse_markdown(f"<figcaption>{caption}</figcaption>")
-        caption_html, nodes_to_add = Html.load(PurePosixPath("caption"), {}, caption_str)
+        caption_html, nodes_to_add = Html.load(PurePosixPath("caption"), FrozenDict(), caption_str)
         return cls(src=src, caption=caption_html, numbered=attrs.get("numbered") == "true", id=fig_id), nodes_to_add
 
     def render(self, environment: Environment) -> Tag:

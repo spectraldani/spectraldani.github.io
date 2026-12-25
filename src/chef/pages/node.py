@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import hashlib
 import importlib
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, ClassVar, Self
 
-from frozendict import frozendict
+from chef.util import FrozenDict
 
 if TYPE_CHECKING:
     from chef.pages.environment import Environment
@@ -29,26 +30,40 @@ def resolve(path: PurePosixPath) -> Iterable[str]:
     return resolved
 
 
-
 class Node:
     """Base class for all page types."""
 
+    type _Hash = hashlib._Hash
+
     key: PurePosixPath
-    metadata: frozendict[str, Any]
+    metadata: FrozenDict[str, Any]
     dependencies: frozenset[PurePosixPath]
 
-    def __init__(self, key: PurePosixPath, metadata: dict[str, Any], dependencies: frozenset[PurePosixPath]):
+    def __init__(self, key: PurePosixPath, metadata: FrozenDict[str, Any], dependencies: frozenset[PurePosixPath]):
         self.key = PurePosixPath(*resolve(key))
-        self.metadata = frozendict(metadata)
+        self.metadata = metadata
         self.dependencies = dependencies
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self.metadata!r})"
 
+    def hash(self) -> _Hash:
+        hasher = hashlib.sha256(usedforsecurity=False)
+        hasher.update(str(self.key).encode("utf-8"))
+        for dep in sorted(self.dependencies):
+            hasher.update(str(dep).encode("utf-8"))
+        import json
+
+        hasher.update(json.dumps(self.metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+        return hasher
+
     @classmethod
-    def load(cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None) -> tuple[Self, tuple[Node, ...]]:
+    def load(
+        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+    ) -> tuple[Self, tuple[Node, ...]]:
         """Load the page from the body content and return an instance of the calling subclass."""
-        assert body is None, "Simple nodes should not have a body"
+        if body is not None:
+            raise ValueError("Simple nodes should not have a body")
         return cls(key, metadata, dependencies=frozenset()), ()
 
     @property
@@ -69,6 +84,17 @@ class Node:
         if not hasattr(module, "_class"):
             raise ValueError(f"Node {name} does not have a '_class' attribute.")
         return module._class
+
+
+class StaticFile(Node):
+    """Represents a static file."""
+
+    def __init__(self, key: PurePosixPath, hash: Node._Hash):
+        super().__init__(key, FrozenDict(), frozenset())
+        self._hash = hash
+
+    def hash(self) -> Node._Hash:
+        return self._hash
 
 
 class Page(Node, ABC):

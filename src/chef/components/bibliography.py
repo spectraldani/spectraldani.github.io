@@ -10,11 +10,11 @@ from bs4.element import PageElement
 from chef.components import Component
 from chef.components.icon import Icon
 from chef.components.paper_thumbnail import PaperThumbnail
+from chef.html import make_soup
 from chef.pages import Environment
 from chef.pages.node import Node
 from chef.pages.person import Person
 from chef.pages.publication import Publication
-from chef.util import make_soup
 
 __all__ = ["Bibliography", "_class"]
 

@@ -5,13 +5,15 @@ from collections.abc import Iterable, Mapping
 from bs4.element import PageElement, Tag
 
 from chef.components import Component
+from chef.html import make_soup
 from chef.pages import Environment, Node
-from chef.util import make_soup
 
 __all__ = ["Icon", "_class"]
 
 
 class Icon(Component):
+    tag: Tag
+
     def __init__(self, name, library, href=None, title=None, label=None):
         super().__init__()
         soup = make_soup(f"""

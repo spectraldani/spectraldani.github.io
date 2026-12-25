@@ -9,7 +9,7 @@ description = ""
 authors = [{ name = "Daniel Augusto de Souza", email = "dani@spectral.space" }]
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["tqdm", "beautifulsoup4", "frozendict"]
+dependencies = ["tqdm", "beautifulsoup4"]
 
 [tool.ruff]
 line-length = 100

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import struct
 import subprocess
 import tempfile
 from hashlib import sha256
@@ -9,13 +11,48 @@ from typing import Any, ClassVar
 
 from chef.pages import Environment
 from chef.pages.node import Node, Page
-from chef.util import PoundTemplate
+from chef.util import FrozenDict, PoundTemplate
 
 __all__ = ["Latex", "_class"]
 
 LATEX_ROOT = PurePosixPath("/@latex")
 
 template_tex = PoundTemplate(files("chef.templates").joinpath("equation.tex").read_text(encoding="utf-8"))
+
+
+class Latex(Page):
+    extension: ClassVar[str] = ".svg"
+    body: str
+
+    def __init__(self, body: str):
+        key = LATEX_ROOT / sha256(body.encode("utf-8"), usedforsecurity=False).hexdigest()
+        super().__init__(key, FrozenDict(), frozenset())
+        self.body = body
+
+    def hash(self) -> Page._Hash:
+        hasher = super().hash()
+        hasher.update(self.body.encode("utf-8"))
+        return hasher
+
+    @classmethod
+    def load(cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None) -> tuple[Latex, tuple[Node, ...]]:
+        raise RuntimeError("Latex nodes should not be loaded from body content")
+
+    def render(self, environment: Environment) -> str:
+        temp_dir = Path(tempfile.mkdtemp())
+        try:
+            render_dvi([rf"\({self.body.replace('\n', '')}\)"], temp_dir)
+            svg, metrics = get_one_svg(0, temp_dir)
+            depth = metrics["depth"]
+            height = metrics["height"]
+
+            # Embed the depth and height as a base64-encoded comment in the SVG
+            header = f"<!-- {base64.b64encode(struct.pack('<ff', depth, height)).decode('utf-8')} -->"
+            return header + svg
+        finally:
+            for file in temp_dir.glob("*"):
+                file.unlink(missing_ok=True)
+            temp_dir.rmdir()
 
 
 def optimize_svg(contents: str) -> str:
@@ -82,37 +119,6 @@ def get_one_svg(page: int, cwd: Path) -> tuple[str, dict[str, float]]:
     # Optimize the SVG output
     svg = optimize_svg(svg)
     return svg, metrics
-
-
-class Latex(Page):
-    extension: ClassVar[str] = ".svg"
-    body: str
-    depth: float | None
-    height: float | None
-
-    def __init__(self, body: str):
-        key = LATEX_ROOT / sha256(body.encode("utf-8"), usedforsecurity=False).hexdigest()
-        super().__init__(key, {}, frozenset())
-        self.body = body
-        self.depth = None
-        self.height = None
-
-    @classmethod
-    def load(cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None) -> tuple[Latex, tuple[Node, ...]]:
-        raise RuntimeError("Latex nodes should not be loaded from body content")
-
-    def render(self, environment: Environment) -> str:
-        temp_dir = Path(tempfile.mkdtemp())
-        try:
-            render_dvi([rf"\({self.body.replace('\n', '')}\)"], temp_dir)
-            svg, metrics = get_one_svg(0, temp_dir)
-            self.depth = metrics["depth"]
-            self.height = metrics["height"]
-            return svg
-        finally:
-            for file in temp_dir.glob("*"):
-                file.unlink(missing_ok=True)
-            temp_dir.rmdir()
 
 
 _class = Latex

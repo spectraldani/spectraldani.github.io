@@ -7,12 +7,13 @@ from typing import Any, cast
 import bs4
 
 from chef.components import Component
+from chef.html import make_soup, parse_markdown
 from chef.pages.environment import Environment
 from chef.pages.html import Html
 from chef.pages.node import Node, Page
 from chef.pages.person import Person
 from chef.references import BibEntry, parse_dict
-from chef.util import make_soup, parse_markdown
+from chef.util import FrozenDict
 
 __all__ = ["_class"]
 
@@ -23,7 +24,7 @@ class Publication(Page):
     def __init__(
         self,
         key: PurePosixPath,
-        metadata: dict[str, Any],
+        metadata: FrozenDict[str, Any],
         entry: BibEntry,
         dependencies: frozenset[PurePosixPath],
         html_body: Html,
@@ -37,10 +38,10 @@ class Publication(Page):
 
     @classmethod
     def load(
-        cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None = None
+        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None = None
     ) -> tuple[Publication, tuple[Node, ...]]:
         dependencies = {PurePosixPath("/people")}
-        depends_on = metadata.pop("depends_on", [])
+        depends_on = metadata.get("depends_on", [])
         dependencies.update(PurePosixPath(dep) for dep in depends_on)
 
         entry = parse_dict(metadata)
@@ -58,12 +59,12 @@ class Publication(Page):
             },
         )
 
-        html_doc, nodes_to_add = Html.load_soup(key / "inner", {}, soup)
+        html_doc, nodes_to_add = Html.load_soup(key / "inner", FrozenDict(), soup)
         dependencies.update(html_doc.dependencies)
 
         return cls(
             key=key,
-            metadata={"has_body": bool(blog_html)},
+            metadata=FrozenDict({"has_body": bool(blog_html)}),
             entry=entry,
             dependencies=frozenset(dependencies),
             html_body=html_doc,

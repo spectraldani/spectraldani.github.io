@@ -91,3 +91,13 @@ img.math.display {
 img.math {
     font-size: 1.1em;
 }
+
+/* Bibliography */
+.csl-entry:not(:last-child) {
+    margin-bottom: 0.5em;
+}
+
+.csl-left-margin {
+    float: left;
+    margin-right: 0.5em;
+}

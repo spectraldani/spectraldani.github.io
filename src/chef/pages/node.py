@@ -5,7 +5,7 @@ import importlib
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING, Any, ClassVar, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Self, TypeGuard
 
 from chef.util import FrozenDict
 
@@ -67,7 +67,7 @@ class Node:
         return cls(key, metadata, dependencies=frozenset()), ()
 
     @property
-    def can_render(self) -> bool:
+    def can_render(self) -> TypeGuard[Page]:
         """Return True if the page can be rendered to a string, False otherwise."""
         return isinstance(self, Page)
 

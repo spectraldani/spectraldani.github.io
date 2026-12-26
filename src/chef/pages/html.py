@@ -2,7 +2,7 @@ import copy
 from pathlib import PurePosixPath
 from typing import Any, Self
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 from chef.components import SlotsType, load_components
 from chef.html import make_soup, path_to_tag
@@ -58,6 +58,9 @@ class Html(Page):
         for component, tree_path in self.slots:
             tag = path_to_tag(soup, tree_path)
             tag.replace_with(component.render(environment))
+        # Remove all comments
+        for tag in soup.find_all(string=lambda text: isinstance(text, Comment)):
+            tag.extract()
         return str(soup)
 
 

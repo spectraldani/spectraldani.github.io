@@ -108,9 +108,9 @@ $$
 $$
 The expressiveness of this composite kernel is strongly dependent on the type of warping function. For example, deforming an isotropic kernel linearly $\fun{\tau}\call{x} = \ell^{-1}\cdot {x}$ only changes the lengthscale of the kernel.
 
-If we use a neural network as our warping function, this is the method described by deep kernel learning (DKL) [^dkl].
+If we use a neural network as our warping function, this is the method described by deep kernel learning (DKL) [@Wilson2016a].
 
-However, if we instead use a Gaussian process prior on $\vecfun{\tau}\call\blank$, we can build a hierarchical GP model where each layer is the warping function of the next's layer. This is the proposal in deep GPs [^dgp] which we will refer as compositional deep GP (CDGP), in order to distinguish it from other hierarchical GP models.
+However, if we instead use a Gaussian process prior on $\vecfun{\tau}\call\blank$, we can build a hierarchical GP model where each layer is the warping function of the next's layer. This is the proposal in deep GPs [@Damianou2013] which we will refer as compositional deep GP (CDGP), in order to distinguish it from other hierarchical GP models.
 
 ### Limitations
 
@@ -118,13 +118,13 @@ The main limitation of this approach is that isotropic kernels have very interpr
 
 More specifically, for this DKL case, since the warping function is not Bayesian, the large number of parameters negate most benefits of the GP Bayesian inference, including protection from overfitting.
 
-Meanwhile, for CDGPs, since the incentive with compositional kernels is to potentially compress high dimensional data, it would be interesting to place a zero mean prior on the transformation $\vecfun{\tau}\call\blank$ to incentivise the latent space to more sparse. However, with the increase of depth, these models quickly collapse and can't be used for learning [^duvenaud14]. Therefore, in practice, most models use other mean functions [^dsdgp].
+Meanwhile, for CDGPs, since the incentive with compositional kernels is to potentially compress high dimensional data, it would be interesting to place a zero mean prior on the transformation $\vecfun{\tau}\call\blank$ to incentivise the latent space to more sparse. However, with the increase of depth, these models quickly collapse and can't be used for learning [@Duvenaud2014]. Therefore, in practice, most models use other mean functions [@Salimbeni2017].
 
 <dani-figure src="/assets/pubs/Souza2023-tdgp/plots/pathology.png" caption="Prior samples of a CDGP with zero mean and our proposed model, with increasing depth." numbered="true" />
 
 ## Lengthscale mixture kernels
 
-Alternatively, instead of warping the input space, some authors explored ways to make the lengthscale hyperparameter $\mat{\Delta}$ vary along the input space. The most popular approach is defined as follows:[^paciorek]
+Alternatively, instead of warping the input space, some authors explored ways to make the lengthscale hyperparameter $\mat{\Delta}$ vary along the input space. The most popular approach is defined as follows:[@Paciorek2003a]
 <!--\text{pft}\call{\matfun{\Delta}\call{\vec{a}}, \matfun{\Delta}\call{\vec{b}}}\;\times\\-->
 $$\begin{aligned}
 \fun{k}_{\matfun{\Delta}}\call{\vec{a},\vec{b}} =&
@@ -139,11 +139,11 @@ $$\begin{aligned}
 \end{aligned}$$
 where the upper term is called the "pre-factor".
 
-In the case where the base kernel is the square exponential, this kernel is known as Gibbs' kernel, as Mark Gibbs first derived this kernel [^gibbs].
+In the case where the base kernel is the square exponential, this kernel is known as Gibbs' kernel, as Mark Gibbs first derived this kernel [@Gibbs1997].
 
 <dani-figure src="/assets/pubs/Souza2023-tdgp/plots/mixture.png" caption="A 1D example of Gibbs' kernel, showing the lengthscale field, pre-factor and kernel parts." numbered="true" />
 
-To build hierarchical models using this kernel, it is enough to specify a function of positive semi-definite matrices $\matfun{\Delta}\call\blank$. In the context of GPs, this can be achieved by using a function $\fun{\sigma}\call\blank$ which warps the GP output from a Gaussian distribution to a distribution with positive semi-definite matrices as support. Thus, a hierarchical model like deeply non-stationary Gaussian process [^dnsgp] is defined.
+To build hierarchical models using this kernel, it is enough to specify a function of positive semi-definite matrices $\matfun{\Delta}\call\blank$. In the context of GPs, this can be achieved by using a function $\fun{\sigma}\call\blank$ which warps the GP output from a Gaussian distribution to a distribution with positive semi-definite matrices as support. Thus, a hierarchical model like deeply non-stationary Gaussian process [@Salimbeni2017a] is defined.
 
 The main benefit in interpretability of methods like this compared to traditional compositional models like DKl and CDGP is that each lengthscale function is always a function of the input space and not of a previously deformed space. Therefore, all elements in the hierarchy can be inspected in terms of the original space and each of them control the interpretable lengthscales of the next layer.
 
@@ -151,7 +151,7 @@ The main benefit in interpretability of methods like this compared to traditiona
 
 ### Limitations
 
-As observed by Paciorek [^paciorek] and Gibbs [^gibbs], the pre-factor term can be hard to interpret and lead to intuitive correlations, specially when there are sharp differences between the lengthscales being compared.
+As observed by Paciorek [@Paciorek2003a] and Gibbs [@Gibbs1997], the pre-factor term can be hard to interpret and lead to intuitive correlations, specially when there are sharp differences between the lengthscales being compared.
 
 Additionally, as the quadratic term that gets sent to $\fun{\pi}_{\fun{k}}$ doesn't define a proper metric space, it is unknown if these kernels can be expressed in terms of latent spaces, thus, losing the benefits of learning lower-dimensional embeddings of data.
 
@@ -191,7 +191,7 @@ Therefore, each node in the hierarchical model is still connected to the input l
 
 ## Variational inference
 
-As with any deep GP model, the posterior distribution is not a Gaussian process and approximate inference has to be used. For this work, we choose to apply the variational inference with inducing points framework that's common used for deep GPs [^dgp][^dsdgp].
+As with any deep GP model, the posterior distribution is not a Gaussian process and approximate inference has to be used. For this work, we choose to apply the variational inference with inducing points framework that's common used for deep GPs [@Damianou2013; @Salimbeni2017].
 We introduce $m_{\ell}$ inducing points for each layer $\ell$, such that our variational posterior distribution is:
 $$\begin{alignedat}{3}
 &p\callg{\fun{f}}{\matfun{W}^{(L)}, \vec{u}^{(L+1)}} &&&&q\call{\vec{u}^{(L+1)}}\\
@@ -199,7 +199,7 @@ $$\begin{alignedat}{3}
 &p\callg{\matfun{W}^{(\ell)}}{\matfun{W}^{(\ell-1)}, \mat{V}^{(\ell)}} &&\prod_{d,q}^{D,Q_{\ell}}&&q\call{\vec{v}_{:dq}^{(\ell)}}\\
 &p\callg{\matfun{W}^{(1)}}{\mat{V}^{(1)}} &&\prod_{d,q}^{D,Q_1}&&q\call{\vec{v}_{:dq}^{(1)}},
 \end{alignedat}$$
-where the $q$ distributions are parametrized by a mean and covariance vectors of dimension $m_{\ell}$. By exploiting earlier results from VI on square exponential hyperparameters [^maha], we propose a deterministic closed-form VI scheme restricted when the base kernel $\fun{\pi}_{\fun{k}}$ is restricted to squared exponential. Nevertheless, we can use doubly stochastic inference [^dsdgp] to remove this restriction at the cost of having to estimate the ELBO.
+where the $q$ distributions are parametrized by a mean and covariance vectors of dimension $m_{\ell}$. By exploiting earlier results from VI on square exponential hyperparameters [@Titsias2013], we propose a deterministic closed-form VI scheme restricted when the base kernel $\fun{\pi}_{\fun{k}}$ is restricted to squared exponential. Nevertheless, we can use doubly stochastic inference [@Salimbeni2017] to remove this restriction at the cost of having to estimate the ELBO.
 
 ## Limitations
 
@@ -213,7 +213,7 @@ As a case-study, we also apply TDGP to the GEBCO gridded bathymetry  dataset. It
 
 <dani-figure src="/assets/pubs/Souza2023-tdgp/plots/screen.png" caption="Satellite imagery of the selected area, shown in yellow." numbered="true"/>
 
-This region was subsampled to 1,000 points from this region and compared with the methods via five-fold cross validation. The baselines chosen are: single layer sparse GP [^sparsegp], stochastic variational DKL [^dkl], doubly stochastic deep GP [^dsdgp], and deeply stationary GP [^dnsgp].
+This region was subsampled to 1,000 points from this region and compared with the methods via five-fold cross validation. The baselines chosen are: single layer sparse GP [@Titsias2009], stochastic variational DKL [@Wilson2016a], doubly stochastic deep GP [@Salimbeni2017], and deeply stationary GP [@Salimbeni2017a].
 
 <dani-figure src="/assets/pubs/Souza2023-tdgp/plots/plots.jpg" caption="Satellite imagery of the selected area, shown in yellow." numbered="true"/>
 
@@ -252,37 +252,7 @@ We've introduced Thin and Deep Gaussian Processes (TDGP), a new hierarchical arc
 
 We hope to investigate further how the more interpretable hidden layers can be used with addition of expert knowledge, either in the prior or in the variational posterior, and apply this method in areas where models like DNSGP couldn't be applied, due to the lack of latent space embeddings.
 
-### References
+# References
 
-<!--suppress CssUnusedSymbol -->
-<style>
-.page-body { text-align: justify }
-.footnotes[role="doc-endnotes"] > hr { display: none; }
-.footnotes[role="doc-endnotes"] { text-align: left; }
-sup { vertical-align: 0; font-size: 1rem;}
-.footnote-ref:before { content: " ["; }
-.footnote-ref:after { content: "]"; }
-table.metrics td:nth-child(1) {
-    font-weight: bold;
-    text-align: end;
-}
-</style>
-[^gibbs]: [<dani-icon name="openreview" library="publication"/>](http://www.inference.phy.cam.ac.uk/mng10/GP/thesis.ps.gz) Mark N. Gibbs “Bayesian Gaussian Processes for Regression and Classification” (1997)
-
-[^paciorek]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.neurips.cc/paper/2003/hash/326a8c055c0d04f5b06544665d8bb3ea-Abstract.html) Christopher J. Paciorek, Mark J. Schervish “Nonstationary Covariance Functions for Gaussian Process Regression” (2003)
-
-[^sparsegp]: [<dani-icon name="openreview" library="publication"/>](http://proceedings.mlr.press/v5/titsias09a.html) Michalis K. Titsias “Variational Learning of Inducing Variables in Sparse Gaussian Processes” (2009)
-
-[^dgp]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.mlr.press/v31/damianou13a.html) Andreas C. Damianou, Neil D. Lawrence “Deep Gaussian Processes” (2013)
-
-[^maha]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.neurips.cc/paper/2013/hash/115f89503138416a242f40fb7d7f338e-Abstract.html) Michalis K. Titsias, Miguel Lázaro-Gredilla. “Variational Inference for Mahalanobis Distance Metrics in Gaussian Process Regression” (2013)
-
-[^dkl]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.neurips.cc/paper_files/paper/2016/hash/bcc0d400288793e8bdcd7c19a8ac0c2b-Abstract.html) Andrew Gordon Wilson, Zhiting Hu, Ruslan Salakhutdinov, Eric P. Xing. “Stochastic Variational Deep Kernel Learning” (2016)
-
-[^dsdgp]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.neurips.cc/paper_files/paper/2017/hash/8208974663db80265e9bfe7b222dcb18-Abstract.html) Hugh Salimbeni, Marc Peter Deisenroth. “Doubly Stochastic Variational Inference for Deep Gaussian Processes” (2017)
-
-[^dnsgp]: [<dani-icon name="openreview" library="publication"/>](http://bayesiandeeplearning.org/2017/papers/49.pdf) Hugh Salimbeni, Marc Peter Deisenroth. “Deeply Non-Stationary Gaussian Processes” (2017)
-
-[^tdgp]: [<dani-icon name="openreview" library="publication"/>](https://spectral.space/pubs/Souza2023-tdgp.html) Daniel Augusto de Souza, Alexander Nikitin, S. T. John, Magnus Ross, Mauricio A. Álvarez, Marc Peter Deisenroth, João P. P. Gomes, Diego Mesquita, and César Lincoln Mattos “Thin and Deep Gaussian Processes” (2023)
-
-[^duvenaud14]: [<dani-icon name="openreview" library="publication"/>](https://proceedings.mlr.press/v33/duvenaud14.html) David Duvenaud, Oren Rippel, Ryan Adams, and Zoubin Ghahramani “Avoiding pathologies in very deep networks” (2014)
+::: {#refs}
+:::

@@ -12,7 +12,7 @@ from chef.pages.environment import Environment
 from chef.pages.html import Html
 from chef.pages.node import Node, Page
 from chef.pages.person import Person
-from chef.references import BibEntry, parse_dict
+from chef.references import BibEntry, description_string, parse_dict
 from chef.util import FrozenDict
 
 __all__ = ["_class"]
@@ -21,6 +21,9 @@ TEMPLATE_STR = files("chef.templates").joinpath("paper.html").read_text(encoding
 
 
 class Publication(Page):
+    entry: BibEntry
+    html_body: Html
+
     def __init__(
         self,
         key: PurePosixPath,
@@ -35,6 +38,13 @@ class Publication(Page):
 
     def __repr__(self) -> str:
         return f"Publication({self.entry!r})"
+
+    def hash(self) -> Node._Hash:
+        hasher = super().hash()
+        hasher.update(str(self.entry).encode("utf-8"))
+        if self.metadata["has_body"]:
+            hasher.update(self.html_body.hash().digest())
+        return hasher
 
     @classmethod
     def load(
@@ -54,7 +64,7 @@ class Publication(Page):
                 "key": str(key),
                 "title": str(entry.title),
                 "authors": '<span id="authors">',
-                "description": "MISSING",  # TODO
+                "description": description_string(entry, include_authors=True, include_year=True),
                 "extra_lang": "en-US",
             },
         )

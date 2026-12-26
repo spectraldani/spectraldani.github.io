@@ -1,3 +1,4 @@
+import importlib.resources
 import subprocess
 
 from bs4 import BeautifulSoup, Tag
@@ -7,13 +8,29 @@ __all__ = ["TreePath", "make_soup", "parse_markdown"]
 
 
 def parse_markdown(md: str) -> str:
-    process = subprocess.run(
-        ["pandoc", "-f", "markdown", "-t", "html", "--gladtex"],
-        capture_output=True,
-        input=md.encode("utf-8"),
-        text=False,
-        check=False,
-    )
+    with (
+        importlib.resources.path("chef.references", "references.bib") as ref_path,
+        importlib.resources.path("chef.references", "citation-style.csl") as csl_path,
+    ):
+        process = subprocess.run(
+            [
+                "pandoc",
+                "--gladtex",
+                "--citeproc",
+                f"--bibliography={ref_path}",
+                f"--csl={csl_path}",
+                "-M",
+                "link-citations=true",
+                "-f",
+                "markdown",
+                "-t",
+                "html",
+            ],
+            capture_output=True,
+            input=md.encode("utf-8"),
+            text=False,
+            check=False,
+        )
     if process.returncode == 0:
         return process.stdout.decode("utf-8")
     else:
@@ -22,6 +39,7 @@ def parse_markdown(md: str) -> str:
 
 def make_soup(x: str) -> BeautifulSoup:
     soup = BeautifulSoup(x, features="html.parser")
+    # Convert equations to <dani-eq> tags
     for tag in soup.find_all(name="eq"):
         tag.name = "dani-eq"
     return soup

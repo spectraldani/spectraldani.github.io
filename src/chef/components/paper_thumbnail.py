@@ -30,7 +30,6 @@ class PaperThumbnail(Component):
         assert soup.div
 
         preview_img_path = PurePosixPath(f"/pubs/thumbs/{self.src.stem}.svg")
-        print(preview_img_path, environment.get(preview_img_path))
         if environment.get(preview_img_path):
             preview_tag = soup.new_tag("img", alt="", src=f"{preview_img_path!s}")
             preview_tag.attrs["width"] = "5"

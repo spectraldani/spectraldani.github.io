@@ -19,10 +19,17 @@ def parse_last_run(last_run_path: Path) -> dict[PurePosixPath, bytes]:
         return {}
 
 
+ALLOWED_INTERLOPERS = {
+    PurePosixPath(".git"),
+    PurePosixPath(".gitignore"),
+    PurePosixPath("CNAME"),
+    PurePosixPath("@last_run.toml"),
+}
+
 if __name__ == "__main__":
     dynamic_folder = Path("./dynamic").resolve()
     static_folder = Path("./static").resolve()
-    output_folder = Path("./output").resolve()
+    output_folder = Path("./cooked").resolve()
     output_folder.mkdir(exist_ok=True)
 
     # Check for last run
@@ -34,14 +41,17 @@ if __name__ == "__main__":
     environment = Environment()
     shutil.copytree(static_folder, output_folder, dirs_exist_ok=True)
 
-    for p in static_folder.rglob("**/*"):
-        if p.is_file():
-            key = PurePosixPath(p.relative_to(static_folder))
-            hasher = hashlib.sha256(usedforsecurity=False)
-            with p.open("rb") as source_file:
-                hasher.update(source_file.read())
-            environment.push(StaticFile(key, hasher))
-            dirty[key] = last_run.get(key) != hasher.digest()
+    with last_run_path.open("w", encoding="utf-8") as last_run_log:
+        for p in static_folder.rglob("**/*"):
+            if p.is_file():
+                key = PurePosixPath(p.relative_to(static_folder))
+                hasher = hashlib.sha256(usedforsecurity=False)
+                with p.open("rb") as source_file:
+                    hasher.update(source_file.read())
+                environment.push(StaticFile(key, hasher))
+                dirty[key] = last_run.get(key) != hasher.digest()
+                last_run_log.write(f"'{key}' = '{base64.b64encode(hasher.digest()).decode('utf-8')}'\n")
+        last_run_log.flush()
 
     # Expose runtime to the environment
     runtime_node = Node(PurePosixPath("/@runtime"), FrozenDict({"output_folder": str(output_folder)}), frozenset())
@@ -51,7 +61,7 @@ if __name__ == "__main__":
     dyn_files = [dyn_file for dyn_file in dynamic_folder.glob("**/*") if dyn_file.is_file()]
     graph = parse_files(dynamic_folder, dyn_files, environment)
 
-    with last_run_path.open("w", encoding="utf-8") as last_run_log:
+    with last_run_path.open("a", encoding="utf-8") as last_run_log:
         for entry_path in graph:
             key = PurePosixPath(entry_path)
             entry, entry_hash = environment.fetch(key)[0]
@@ -67,6 +77,26 @@ if __name__ == "__main__":
                     print(f"Rendered {key} to: '{output_file}'")
                     print("*" * 80)
 
-            last_run_log.write(f"'{key}' = '{base64.b64encode(entry_hash).decode('utf-8')}'\n")
-            last_run_log.flush()
+            if not isinstance(entry, StaticFile):  # Static files already handled above
+                last_run_log.write(f"'{key}' = '{base64.b64encode(entry_hash).decode('utf-8')}'\n")
+                last_run_log.flush()
     print("Processing complete.")
+
+    old_keys = last_run.keys() - environment.keys()
+    if old_keys:
+        print("Stale entries in last run:")
+        for key in old_keys:
+            output_file = output_folder / key
+            output_file.unlink(missing_ok=True)
+            print(f"Removed stale output file: '{output_file}'")
+
+    output_files = {PurePosixPath(f.relative_to(output_folder)) for f in output_folder.glob("**/*") if f.is_file()}
+    cooked_files = {
+        key.with_suffix(entry.extension) if isinstance(entry, Page) else key for (key, (entry,)) in environment.items()
+    }
+    interloper_keys = output_files - cooked_files
+    for key in interloper_keys:
+        if key not in ALLOWED_INTERLOPERS:
+            interloper_file = output_folder / key
+            interloper_file.unlink(missing_ok=True)
+            print(f"Removed interloper file: '{interloper_file}'")

@@ -15,6 +15,7 @@ from chef.pages import Environment
 from chef.pages.node import Node
 from chef.pages.person import Person
 from chef.pages.publication import Publication
+from chef.references import BibEntry, description_string
 
 __all__ = ["Bibliography", "_class"]
 
@@ -153,41 +154,7 @@ def render_bibentry(node: Publication, environment: Environment):
 
     # # Description
     description_span = cast(bs4.Tag, soup.find("span", class_="description"))
-    match entry.type:
-        case "inproceedings" | "workshop":
-            description_string = f"In: {entry.booktitle}"
-        case "article":
-            description_string = f"In: {entry.journal}"
-            match (entry.volume, entry.issue):
-                case (volume, issue) if volume and issue:
-                    description_string += f" {volume}.{issue}"
-                case (volume, None) if volume:
-                    description_string += f" {volume}"
-                case (None, None):
-                    pass
-                case _:
-                    raise Exception(f"Unexpected combination of volume and issue: {entry.volume!r}, {entry.issue!r}")
-        case "mathesis" | "phdthesis":
-            if entry.type == "mathesis":
-                description_string = "M.Sc. thesis. "
-            else:
-                description_string = "Ph.D. thesis. "
-
-            supervisors = entry.supervisor
-            if len(supervisors) == 1:
-                supervisor = supervisors[0]
-                description_string += f"Supervised by {supervisor.western()}"
-            else:
-                description_string += "Jointly supervised by: "
-                description_string += ", ".join(supervisor.western() for supervisor in supervisors)
-
-            description_string += ". "
-            description_string += str(entry.institution)
-        case "misc":
-            description_string = ""
-        case _:
-            raise Exception(f"Unknown entry type: {entry.type}")
-    description_span.string = description_string
+    description_span.string = description_string(entry)
 
     return soup
 

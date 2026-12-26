@@ -116,6 +116,7 @@ class Inproceedings(_BaseEntry):
     series: LatexStr | None = None
     publisher: LatexStr | None = None
 
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Misc(_BaseEntry):
     type: Literal["misc"] = "misc"
@@ -144,6 +145,55 @@ class Thesis(_BaseEntry):
 
 
 type BibEntry = Inproceedings | Workshop | Article | Thesis | Misc
+
+
+def description_string(entry: BibEntry, *, include_authors: bool = False, include_year: bool = False) -> str:
+    match entry.type:
+        case "inproceedings" | "workshop":
+            description_string = f"In: {entry.booktitle}"
+        case "article":
+            description_string = f"In: {entry.journal}"
+            match (entry.volume, entry.issue):
+                case (volume, issue) if volume and issue:
+                    description_string += f" {volume}.{issue}"
+                case (volume, None) if volume:
+                    description_string += f" {volume}"
+                case (None, None):
+                    pass
+                case _:
+                    raise Exception(f"Unexpected combination of volume and issue: {entry.volume!r}, {entry.issue!r}")
+        case "mathesis" | "phdthesis":
+            if entry.type == "mathesis":
+                description_string = "M.Sc. thesis. "
+            else:
+                description_string = "Ph.D. thesis. "
+
+            supervisors = entry.supervisor
+            if len(supervisors) == 1:
+                supervisor = supervisors[0]
+                description_string += f"Supervised by {supervisor.western()}"
+            else:
+                description_string += "Jointly supervised by: "
+                description_string += ", ".join(supervisor.western() for supervisor in supervisors)
+
+            description_string += ". "
+            description_string += str(entry.institution)
+        case "misc":
+            description_string = ""
+        case _:
+            raise Exception(f"Unknown entry type: {entry.type}")
+
+    if include_authors:
+        match len(entry.author):
+            case 1 | 2 | 3:
+                authors = ", ".join(author.western() for author in entry.author)
+            case _:
+                authors = f"{entry.author[0].western()} et al"
+        description_string = f"{authors}. {description_string}"
+
+    if include_year:
+        description_string = f"{description_string} ({entry.date.year})"
+    return description_string
 
 
 @overload
@@ -252,14 +302,6 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
                 supervisor=supervisor,
             )
         case "misc":
-            return Misc(
-                title=title,
-                author=author,
-                date=date,
-                url=url,
-                doi=doi,
-                github=github,
-                arxiv=arxiv,
-            )
+            return Misc(title=title, author=author, date=date, url=url, doi=doi, github=github, arxiv=arxiv)
         case _:
             raise ValueError(f"Unknown reference type: {kind!r}")

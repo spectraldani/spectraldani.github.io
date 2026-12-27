@@ -83,23 +83,38 @@ class Component(ABC):
 
     @staticmethod
     def process_html_template(
-        html_src: str,
+        html: str | BeautifulSoup,
         slot_values: Mapping[str, PageElement | Iterable[PageElement]] = {},
         format_values: dict[str, Any] | None = None,
+        *,
+        fill_all_slots: bool = True,
     ) -> BeautifulSoup:
         if format_values:
-            soup = make_soup(PoundTemplate(html_src).substitute(format_values))
+            if isinstance(html, BeautifulSoup):
+                raise ValueError("Cannot apply format values to a BeautifulSoup object.")
+            soup = make_soup(PoundTemplate(html).substitute(format_values))
         else:
-            soup = make_soup(html_src)
+            soup = make_soup(html) if isinstance(html, str) else html
         template_slots = {str(slot.attrs.get("name", "")): slot for slot in soup.find_all(name="slot")}
         for name, value in slot_values.items():
             if name in template_slots:
-                if not isinstance(value, Iterable):
+                if isinstance(value, PageElement):
                     value = (value,)
                 template_slots[name].replace_with(*value)
-        for remaining_slot in soup.find_all(name="slot"):
-            remaining_slot.replace_with_children()
+        if fill_all_slots:
+            for remaining_slot in soup.find_all(name="slot"):
+                remaining_slot.replace_with_children()
         return soup
+
+
+def collect_slot_values(soup: BeautifulSoup) -> dict[str, list[PageElement]]:
+    slot_values: dict[str, list[PageElement]] = {}
+    for tag in soup.find_all(slot=True):
+        slot_key = tag.attrs.pop("slot")
+        assert isinstance(slot_key, str)
+        slot_values.setdefault(slot_key, [])
+        slot_values[slot_key].append(tag)
+    return slot_values
 
 
 def load_components(soup: BeautifulSoup) -> tuple[SlotsType, tuple[Node, ...]]:

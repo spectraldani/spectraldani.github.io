@@ -7,8 +7,9 @@ from graphlib import TopologicalSorter
 from pathlib import Path, PurePosixPath
 
 import chef.pages.html
-from chef.pages import Node
+from chef.pages import Node, PythonPage
 from chef.pages.environment import Environment
+from chef.util import FrozenDict
 
 TAG_REGEX = re.compile(r"dani-(.+)")
 PAGE_TYPE_ROOT = Path(chef.pages.__file__).parent
@@ -46,7 +47,7 @@ def find_frontmatter(path: Path) -> tuple[str, str]:
     raise ValueError(f"File {path} does not contain the expected footer: {footer}")
 
 
-DEFAULT_TYPES = {".html": chef.pages.html.Html, ".toml": Node}
+DEFAULT_TYPES = {".html": chef.pages.html.Html, ".toml": Node, ".py": PythonPage}
 
 
 def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> Iterable[Path]:
@@ -59,6 +60,9 @@ def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> 
             continue
         elif path.suffix == ".toml":
             metadata = tomllib.loads((root / path).read_text(encoding="utf-8"))
+        elif path.suffix == ".py":
+            metadata = {}  # Real metadata will come from the Python file itself when loading
+            body = (root / path).read_text(encoding="utf-8")
         else:
             header, body = find_frontmatter(root / path)
             metadata = tomllib.loads(header)
@@ -74,7 +78,7 @@ def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> 
 
         try:
             key = PurePosixPath(path).with_suffix("")
-            main_node, additionals = node_class.load(key, metadata, body)
+            main_node, additionals = node_class.load(key, FrozenDict(metadata), body)
         except Exception as e:
             raise ValueError(f"Failed to load component for {path}") from e
         for node in (main_node, *additionals):

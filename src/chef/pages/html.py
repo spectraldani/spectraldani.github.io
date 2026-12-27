@@ -1,10 +1,11 @@
 import copy
+import importlib.resources
 from pathlib import PurePosixPath
 from typing import Any, Self
 
 from bs4 import BeautifulSoup, Comment
 
-from chef.components import SlotsType, load_components
+from chef.components import Component, SlotsType, collect_slot_values, load_components
 from chef.html import make_soup, path_to_tag
 from chef.pages.environment import Environment
 from chef.pages.node import Node, Page
@@ -42,9 +43,21 @@ class Html(Page):
 
     @classmethod
     def load_soup(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], soup: BeautifulSoup
+        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], soup: BeautifulSoup, *, fill_all_slots: bool = True
     ) -> tuple[Self, tuple[Node, ...]]:
         depends_on = metadata.get("depends_on", [])
+
+        if "template" in metadata:
+            new_metadata = dict(metadata)
+            format_values = new_metadata.pop("values", {})
+            slot_values = collect_slot_values(soup)
+            soup = Component.process_html_template(
+                importlib.resources.read_text("chef.templates", new_metadata.pop("template"), encoding="utf-8"),
+                slot_values=slot_values,
+                format_values=format_values,
+                fill_all_slots=fill_all_slots,
+            )
+            metadata = FrozenDict(new_metadata)
 
         slots, nodes_to_add = load_components(soup)
 

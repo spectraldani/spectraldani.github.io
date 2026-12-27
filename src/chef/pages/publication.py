@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from importlib.resources import files
+import importlib.resources
 from pathlib import PurePosixPath
 from typing import Any, cast
 
 import bs4
 
-from chef.components import Component
+from chef.components import Component, collect_slot_values
 from chef.html import make_soup, parse_markdown
 from chef.pages.environment import Environment
 from chef.pages.html import Html
@@ -17,7 +17,8 @@ from chef.util import FrozenDict
 
 __all__ = ["_class"]
 
-TEMPLATE_STR = files("chef.templates").joinpath("paper.html").read_text(encoding="utf-8")
+PAGE_TEMPLATE_STR = importlib.resources.read_text("chef.templates", "page.html", encoding="utf-8")
+PAPER_TEMPLATE_STR = importlib.resources.read_text("chef.templates", "paper.html", encoding="utf-8")
 
 
 class Publication(Page):
@@ -57,15 +58,25 @@ class Publication(Page):
         entry = parse_dict(metadata)
         blog_html = (parse_markdown(body) if body else "").strip()
 
-        soup = Component.process_html_template(
-            TEMPLATE_STR,
+        paper_body = Component.process_html_template(
+            PAPER_TEMPLATE_STR,
             slot_values={"extra_content": make_soup(blog_html)},
             format_values={
                 "key": str(key),
                 "title": str(entry.title),
                 "authors": '<span id="authors">',
-                "description": description_string(entry, include_authors=True, include_year=True),
                 "extra_lang": "en-US",
+            },
+        )
+        slot_values = collect_slot_values(paper_body)
+
+        soup = Component.process_html_template(
+            PAGE_TEMPLATE_STR,
+            slot_values=slot_values,
+            format_values={
+                "title": str(entry.title),
+                "description": description_string(entry, include_authors=True, include_year=True),
+                "og_type": "website",
             },
         )
 

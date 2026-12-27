@@ -1,47 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
+<link slot="head" rel="stylesheet" type="text/css" href="/assets/css/paper.css">
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>£{title}</title>
-    <meta name="description" content="£{description}">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="£{title}">
-    <!--    <meta property="og:url" content="https://spectral.space/pubs/£{key}.html">-->
-    <meta property="og:description" content="£{description}">
-    <!--  <meta property="og:image" content="https://spectral.space/icon/ogimage.jpg">-->
-
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/icon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/icon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/icon/favicon-16x16.png">
-
-    <link rel="stylesheet" type="text/css" href="/assets/css/index.css">
-    <link rel="stylesheet" type="text/css" href="/assets/css/paper.css">
-
-    <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-</head>
-
-<body>
-    <dani-sidebar><slot name="extra-sidebar"></slot></dani-sidebar>
-    <main>
-        <div id="box-holder">
-            <div id="box-header">
-                <dani-paper_thumbnail src="£{key}"></dani-paper_thumbnail>
-                <div class="title-holder">
-                    <h1 class="title">£{title}</h1>
-                    <span>£{authors}</span>
-                    <span class="links">
-                        <slot name="links"></slot>
-                    </span>
-                </div>
-            </div>
-            <div id="extra-content" lang="£{extra_lang}">
-                <slot name="extra_content"></slot>
+<dani-sidebar slot="body"></dani-sidebar>
+<main slot="body">
+    <div id="box-holder">
+        <div id="box-header">
+            <dani-paper_thumbnail src="£{key}"></dani-paper_thumbnail>
+            <div class="title-holder">
+                <h1 class="title">£{title}</h1>
+                <span>£{authors}</span>
+                <span class="links">
+                    <slot name="links"></slot>
+                </span>
             </div>
         </div>
-    </main>
-</body>
-
-</html>
+        <div id="extra-content" lang="£{extra_lang}">
+            <slot name="extra_content"></slot>
+        </div>
+    </div>
+</main>

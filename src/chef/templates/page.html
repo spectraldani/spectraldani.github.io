@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>£{title}</title>
+    <meta name="description" content="£{description}">
+
+    <meta property="og:type" content="£{og_type}">
+    <meta property="og:title" content="£{title}">
+    <meta property="og:description" content="£{description}">
+    <meta content="https://spectral.space/icon/favicon-200x200.jpg" property="og:image" />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icon/favicon-16x16.png">
+
+    <link rel="stylesheet" type="text/css" href="/assets/css/index.css">
+    <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+    <slot name="head"></slot>
+</head>
+
+<body>
+    <slot name="body"></slot>
+</body>
+
+</html>

@@ -14,11 +14,14 @@ __all__ = ["Icon", "_class"]
 class Icon(Component):
     tag: Tag
 
-    def __init__(self, name, library, href=None, title=None, label=None):
+    def __init__(self, name, library, href=None, title=None, label=None, size=None, viewbox=None):
         super().__init__()
+        self.size = size if size is not None else "1em"
+        self.viewbox = viewbox if viewbox is not None else "24"
+
         soup = make_soup(f"""
         <span class="icon">
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="{self.size}" height="{self.size}" viewBox="0 0 {self.viewbox} {self.viewbox}">
                 <use xlink:href="/assets/icons/{library}.svg#{name}" width="100"/>
             </svg>
         </span>
@@ -44,6 +47,8 @@ class Icon(Component):
             href=attrs.get("href"),
             title=attrs.get("title"),
             label=attrs.get("label"),
+            size=attrs.get("size"),
+            viewbox=attrs.get("viewbox"),
         ), ()
 
     def render(self, environment: Environment) -> Tag:

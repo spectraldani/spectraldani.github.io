@@ -12,7 +12,7 @@ from chef.pages.environment import Environment
 from chef.pages.html import Html
 from chef.pages.node import Node, Page
 from chef.pages.person import Person
-from chef.references import BibEntry, description_string, parse_dict
+from chef.references import BibEntry, description_string, parse_dict, render_icons
 from chef.util import FrozenDict
 
 __all__ = ["_class"]
@@ -102,6 +102,9 @@ class Publication(Page):
             else:
                 authors = authors[0]
             authors_span.replace_with(make_soup(authors))
+
+            icons_span = cast(bs4.Tag, self.html_body.soup.find("span", class_="links"))
+            render_icons(environment, icons_span, self.entry, expanded=True)
             return self.html_body.render(environment)
         else:
             return ""

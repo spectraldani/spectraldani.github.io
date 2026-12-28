@@ -4,6 +4,8 @@ arxiv = "2612.17224"
 date = "2026-12"
 type = "misc"
 
+github = "https://github.com/microsoft/mattergen"
+
 [[author]]
 given = "Daniel"
 family = "Zügner"

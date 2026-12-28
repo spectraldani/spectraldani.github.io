@@ -11,6 +11,8 @@ publisher = "PMLR"
 series = "Proceedings of Machine Learning Research"
 volume = "130"
 
+github = "https://github.com/spectraldani/UnscentedGPLVM"
+
 [[author]]
 given = "Daniel Augusto"
 prefix = "de"

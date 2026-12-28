@@ -8,21 +8,20 @@ import bs4
 from bs4.element import PageElement
 
 from chef.components import Component
-from chef.components.icon import Icon
 from chef.components.paper_thumbnail import PaperThumbnail
 from chef.html import make_soup
 from chef.pages import Environment
 from chef.pages.node import Node
 from chef.pages.person import Person
 from chef.pages.publication import Publication
-from chef.references import BibEntry, description_string
+from chef.references import description_string, render_icons
 
 __all__ = ["Bibliography", "_class"]
 
 
 class Bibliography(Component):
     def __init__(self, src: PurePosixPath):
-        super().__init__(dependencies=frozenset([src, PurePosixPath("people")]))
+        super().__init__(dependencies=frozenset([src, PurePosixPath("/people")]))
         self.src = src
 
     @classmethod
@@ -130,27 +129,7 @@ def render_bibentry(node: Publication, environment: Environment):
         blogpost_a = soup.new_tag("a", attrs={"class": "more", "href": blog_post_url})
         blogpost_a.string = "Blogpost"
         icons_tag.append(blogpost_a)
-
-    if entry.url is not None or entry.doi is not None:
-        if entry.url:
-            external_url = entry.url
-        else:
-            assert entry.doi is not None
-            external_url = "https://doi.org/" + entry.doi
-
-        if external_url.endswith(".pdf"):
-            icon = Icon("download", "publication", external_url, "Download paper", "Download")
-        else:
-            icon = Icon("external", "publication", external_url, "External location", "Go to external location")
-        icons_tag.append(icon.render(environment))
-
-    if entry.arxiv:
-        link = "https://arxiv.org/abs/" + entry.arxiv
-        icons_tag.append(Icon("arxiv", "publication", link, "arXiv", "Go to paper's arXiv page").render(environment))
-
-    if entry.github:
-        link = entry.github
-        icons_tag.append(Icon("github", "publication", link, "Code", "Go to paper's GitHub page").render(environment))
+    render_icons(environment, icons_tag, entry)
 
     # # Description
     description_span = cast(bs4.Tag, soup.find("span", class_="description"))

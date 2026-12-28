@@ -8,6 +8,8 @@ type = "inproceedings"
 booktitle = "Advances in Neural Information Processing Systems ({NeurIPS})"
 volume = "36"
 
+github = "https://github.com/spectraldani/thindeepgps"
+
 [[author]]
 given = "Daniel Augusto"
 prefix = "de"

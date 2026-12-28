@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from pathlib import PurePosixPath
 
 from bs4.element import PageElement, Tag
 
@@ -12,10 +13,12 @@ __all__ = ["Icon", "_class"]
 
 
 class Icon(Component):
+    size: str
+    viewbox: str
     tag: Tag
 
     def __init__(self, name, library, href=None, title=None, label=None, size=None, viewbox=None):
-        super().__init__()
+        super().__init__(dependencies=frozenset((PurePosixPath("assets/icons").joinpath(f"{library}.svg"),)))
         self.size = size if size is not None else "1em"
         self.viewbox = viewbox if viewbox is not None else "24"
 

@@ -42,7 +42,7 @@ header {
         font-size: 4rem;
         margin-bottom: 0;
         color: var(--awesome);
-        text-box-trim: trim-end;
+        line-height: 1;
     }
 
     &>div:nth-child(2) {
@@ -139,6 +139,10 @@ main.resume>section>ul>li {
         }
     }
 
+    & tr {
+        vertical-align: top;
+    }
+
     & tr.first-row td:nth-child(2) {
         color: var(--awesome);
     }
@@ -176,5 +180,27 @@ main.resume>section>ul.skills {
     &>li>div:last-child {
         font-weight: var(--font-light);
         text-align: left;
+    }
+}
+
+@media (max-width: 600px) {
+    main.resume {
+        padding-inline: 1em;
+    }
+
+    header>h1 {
+        font-size: 2.5rem;
+    }
+
+    header>div:nth-child(3) {
+        flex-wrap: wrap;
+
+        &>.border {
+            display: none;
+        }
+    }
+
+    main.resume>section>ul>li td:nth-child(2) {
+        white-space: normal;
     }
 }

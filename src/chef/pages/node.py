@@ -63,7 +63,7 @@ class Node:
 
     @classmethod
     def load(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
     ) -> tuple[Self, tuple[Node, ...]]:
         """Load the page from the body content and return an instance of the calling subclass."""
         if body is not None:
@@ -110,3 +110,31 @@ class Page(Node, ABC):
     def render(self, environment: Environment) -> str:
         """Render page content to a string; returns the same result after multiple calls"""
         ...
+
+
+class Skeleton(Node):
+    """Represents the statically known information for a Page."""
+
+    node_type: type[Node]
+    body: str | None
+
+    def __init__(self, key: PurePosixPath, metadata: FrozenDict[str, Any], node_type: type[Node], body: str | None):
+        super().__init__(key, metadata, frozenset())
+        self.node_type = node_type
+        self.body = body
+
+    def hash(self) -> Node._Hash:
+        hasher = hashlib.sha256(usedforsecurity=False)
+        if self.body is not None:
+            hasher.update(self.body.encode("utf-8"))
+        return hasher
+
+    @classmethod
+    def load(
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+    ) -> tuple[Self, tuple[Node, ...]]:
+        raise ValueError("Skeletons must not be loaded.")
+
+    def hydrate(self, basic_environment: Environment) -> tuple[Node, tuple[Node, ...]]:
+        """Return a fully realized Node instance based on the static information."""
+        return self.node_type.load(basic_environment, self.key, self.metadata, self.body)

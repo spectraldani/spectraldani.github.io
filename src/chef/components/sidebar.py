@@ -47,7 +47,10 @@ class Sidebar(Component):
 
     @classmethod
     def _load(
-        cls, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
+        cls,
+        basic_environment: Environment,
+        attrs: dict[str, str | list[str]],
+        named_slots: Mapping[str, PageElement | Iterable[PageElement]],
     ) -> tuple[Sidebar, tuple[Node, ...]]:
         img_name = str(attrs.get("img_name", "avatar"))
         if "" in named_slots:
@@ -56,7 +59,7 @@ class Sidebar(Component):
             slot_values = {}
 
         soup = cls.process_html_template(TEMPLATE_STR, slot_values=slot_values, format_values={"img_name": img_name})
-        slots, nodes_to_add = load_components(soup)
+        slots, nodes_to_add = load_components(basic_environment, soup)
         return cls(soup, slots, frozenset(d for c, _ in slots for d in c.dependencies)), nodes_to_add
 
     def render(self, environment: Environment) -> PageElement:

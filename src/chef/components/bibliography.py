@@ -26,7 +26,7 @@ class Bibliography(Component):
 
     @classmethod
     def _load(
-        cls, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
+        cls, basic_environment: Environment, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
     ) -> tuple[Bibliography, tuple[Node, ...]]:
         src = attrs.get("src")
         assert src is not None, "The 'src' attribute is required."

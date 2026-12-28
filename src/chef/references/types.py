@@ -37,6 +37,13 @@ class IsoDate:
             except ValueError as exc:
                 raise ValueError(f"Invalid calendar date: {self.year}-{self.month}-{self.day}") from exc
 
+    def to_date(self) -> datetime.date:
+        if self.month is None:
+            return datetime.date(self.year, 1, 1)
+        if self.day is None:
+            return datetime.date(self.year, self.month, 1)
+        return datetime.date(self.year, self.month, self.day)
+
     def __repr__(self) -> str:
         if self.day is not None:
             return f"IsoDate({self.year:04d}, {self.month:02d}, {self.day:02d})"

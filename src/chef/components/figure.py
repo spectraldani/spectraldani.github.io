@@ -32,7 +32,10 @@ class Figure(Component):
 
     @classmethod
     def _load(
-        cls, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
+        cls,
+        basic_environment: Environment,
+        attrs: dict[str, str | list[str]],
+        named_slots: Mapping[str, PageElement | Iterable[PageElement]],
     ) -> tuple[Figure, tuple[Node, ...]]:
         src: str | list[str] | None = attrs.get("src")
         caption = attrs.get("caption")
@@ -44,7 +47,7 @@ class Figure(Component):
             fig_id = attrs["id"]
 
         caption_str = parse_markdown(f"<figcaption>{caption}</figcaption>")
-        caption_html, nodes_to_add = Html.load(PurePosixPath("/@caption"), FrozenDict(), caption_str)
+        caption_html, nodes_to_add = Html.load(basic_environment, PurePosixPath("/@caption"), FrozenDict(), caption_str)
         return cls(src=src, caption=caption_html, numbered=attrs.get("numbered") == "true", id=fig_id), nodes_to_add
 
     def render(self, environment: Environment) -> Tag:

@@ -6,7 +6,7 @@ import typing
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
 from pathlib import PurePosixPath
-from typing import Any, Self
+from typing import Any, Protocol, Self
 
 from bs4 import BeautifulSoup
 from bs4.element import PageElement, Tag
@@ -43,7 +43,7 @@ class Component(ABC):
         ...
 
     @classmethod
-    def load(cls, tag: Tag) -> tuple[Self, tuple[Node, ...]]:
+    def load(cls, basic_environment: Environment, tag: Tag) -> tuple[Self, tuple[Node, ...]]:
         """
         Load the component from the given tag and metadata.
         """
@@ -59,12 +59,12 @@ class Component(ABC):
         if len(children) > 0:
             named_slots[""] = children
 
-        return cls._load(attrs, named_slots)
+        return cls._load(basic_environment, attrs, named_slots)
 
     @classmethod
     @abstractmethod
     def _load(
-        cls, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
+        cls, basic_environment: Environment, attrs: dict[str, str | list[str]], named_slots: Mapping[str, PageElement | Iterable[PageElement]]
     ) -> tuple[Self, tuple[Node, ...]]: ...
 
     @staticmethod
@@ -117,12 +117,12 @@ def collect_slot_values(soup: BeautifulSoup) -> dict[str, list[PageElement]]:
     return slot_values
 
 
-def load_components(soup: BeautifulSoup) -> tuple[SlotsType, tuple[Node, ...]]:
+def load_components(basic_environment: Environment, soup: BeautifulSoup) -> tuple[SlotsType, tuple[Node, ...]]:
     components: list[tuple[Component, TreePath]] = []
     nodes_to_add_list: list[Node] = []
     for to_load_tag in soup.find_all(name=tag_regex):
         component_class = Component.get_component(tag_regex.match(to_load_tag.name).group(1))  # type: ignore
-        component_instance, nodes_to_add = component_class.load(to_load_tag)
+        component_instance, nodes_to_add = component_class.load(basic_environment, to_load_tag)
         components.append((component_instance, tag_path(to_load_tag)))
         nodes_to_add_list.extend(nodes_to_add)
     return tuple(components), tuple(nodes_to_add_list)

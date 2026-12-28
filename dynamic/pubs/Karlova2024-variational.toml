@@ -5,6 +5,8 @@ url = "https://openreview.net/forum?id=Ohxy3YFsUm"
 type = "workshop"
 booktitle = "ICML 2024 Workshop on Structured Probabilistic Inference & Generative Modeling"
 
+show_resume = false
+
 [[author]]
 given = "Andrea"
 family = "Karlova"

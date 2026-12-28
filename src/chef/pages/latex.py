@@ -35,7 +35,9 @@ class Latex(Page):
         return hasher
 
     @classmethod
-    def load(cls, key: PurePosixPath, metadata: dict[str, Any], body: str | None) -> tuple[Latex, tuple[Node, ...]]:
+    def load(
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+    ) -> tuple[Latex, tuple[Node, ...]]:
         raise RuntimeError("Latex nodes should not be loaded from body content")
 
     def render(self, environment: Environment) -> str:

@@ -7,6 +7,9 @@ type = "inproceedings"
 booktitle = "25th International Conference on Artificial Intelligence and Statistics ({AISTATS})"
 
 github = "https://github.com/spectraldani/pai"
+short_description = [
+    "We show three pathologies that most embarrassingly parallel MCMC algorithms are susceptible to. We present a scalable solution that can overcome these failures using Gaussian process surrogate modeling and active learning.",
+]
 
 [[author]]
 given = "Daniel Augusto"

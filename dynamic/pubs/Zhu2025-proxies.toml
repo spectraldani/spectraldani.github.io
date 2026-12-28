@@ -6,6 +6,10 @@ date = "2025-07"
 type = "inproceedings"
 booktitle = "42nd International Conference on Machine Learning (ICML)"
 
+short_description = [
+    'We address the problem of reward hacking, where maximizing a proxy reward does not necessarily increase the true reward. We outline a set of sufficient conditions on proxy feedback that, if satisfied, indicate that proxy data can provably improve the sample complexity of learning the ground truth policy in the presence of a small preference dataset based on the true reward. These conditions can inform the data collection process for specific tasks. The result implies a parametrizations for LLMs that achieves this improved sample complexity.',
+]
+
 [[author]]
 given = "Yuchen"
 family = "Zhu"

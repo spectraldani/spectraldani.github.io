@@ -7,6 +7,8 @@ type = "article"
 journal = "Neurocomputing"
 volume = "699"
 
+show_resume = false
+
 [[author]]
 given = "Dongmei"
 family = "Mo"

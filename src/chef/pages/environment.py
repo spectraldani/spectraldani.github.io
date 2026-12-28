@@ -2,7 +2,7 @@ import warnings
 from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 
-from chef.pages.node import Node, canon_path
+from chef.pages.node import Node, Skeleton, canon_path
 
 
 class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
@@ -42,7 +42,13 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
                     cursor = next_level
         final_key = parts[-1]
         if final_key in cursor._data:
-            warnings.warn(f"{value.key} already exists, overwriting")
+            match cursor._data[final_key]:
+                case (Skeleton(), bytes()):
+                    pass  # No problem replacing an skeleton
+                case (Node(), bytes()):
+                    warnings.warn(f"{value.key} already exists, overwriting", stacklevel=2)
+                case _:
+                    raise KeyError(f"{value.key} conflicts with environment")
         cursor._data[final_key] = (value, value.hash().digest())
 
     def recurse(self) -> Iterator[tuple[Node, bytes]]:

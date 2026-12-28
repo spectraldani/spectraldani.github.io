@@ -7,6 +7,12 @@ type = "inproceedings"
 booktitle = "2019 {IEEE} 31st International Conference on Tools with Artificial Intelligence ({ICTAI})"
 publisher = "{IEEE}"
 
+show_resume = false
+short_description = [
+    "Part of the joint project with Delfos Intelligent Maintenance.",
+    "I helped the main author with the technical aspects of the experimental section of the paper, mostly related with computer infrastructure and code."
+]
+
 [[author]]
 given = "Thiago de Paula"
 family = "Vasconcelos"

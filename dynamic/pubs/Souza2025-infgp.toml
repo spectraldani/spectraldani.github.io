@@ -8,6 +8,9 @@ booktitle = "Advances in Neural Information Processing Systems ({NeurIPS})"
 volume = "38"
 
 github = "https://github.com/spectraldani/infinite-neural-operator"
+short_description = [
+    'We characterize the distribution and show the conditions for the existence of two-layer neural operators (NOs) with infinitely many hidden channels. We propose methods of computing the infinite limit of Fourier NOs and a proposed architecture based on Matérn kernels. These limits are compared to their finite counterparts in distribution at initialization and their performance in Bayesian operator learning.',
+]
 
 [[author]]
 given = "Daniel Augusto"

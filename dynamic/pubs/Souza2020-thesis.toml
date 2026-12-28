@@ -5,6 +5,8 @@ date = "2020"
 type = "mathesis"
 institution = "Universidade Federal do Ceará"
 
+show_resume = false
+
 [[author]]
 given = "Daniel Augusto Ramos Macedo Antunes"
 prefix = "de"

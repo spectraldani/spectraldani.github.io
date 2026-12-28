@@ -15,6 +15,11 @@ class _BaseEntry:
     github: str | None = None
     arxiv: str | None = None
 
+    show_resume: bool = True
+    """Whether to show this entry in the resume."""
+    short_description: list[str] | None = None
+    """A shorter than abstract-length description of the entry."""
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Inproceedings(_BaseEntry):
@@ -93,6 +98,13 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
         raise ValueError("Invalid or missing 'author' field")
     author = [Name(**author) for author in d["author"]]
 
+    show_resume = d.get("show_resume", True)
+    short_description = d.get("short_description")
+    if short_description is not None and not isinstance(short_description, list):
+        raise TypeError("Expected 'short_description' to be a list of strings")
+    if short_description is not None and not all(isinstance(s, str) for s in short_description):
+        raise TypeError("Expected 'short_description' to be a list of strings")
+
     match kind := d.get("type"):
         case "inproceedings":
             return Inproceedings(
@@ -103,6 +115,8 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
                 doi=doi,
                 github=github,
                 arxiv=arxiv,
+                show_resume=show_resume,
+                short_description=short_description,
                 # Specific fields
                 booktitle=_get_latex(d, "booktitle", mandatory=True),
                 series=_get_latex(d, "series", mandatory=False),
@@ -118,6 +132,8 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
                 doi=doi,
                 github=github,
                 arxiv=arxiv,
+                show_resume=show_resume,
+                short_description=short_description,
                 # Specific fields
                 booktitle=_get_latex(d, "booktitle", mandatory=True),
                 venue=_get_latex(d, "venue", mandatory=False),
@@ -132,6 +148,8 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
                 doi=doi,
                 github=github,
                 arxiv=arxiv,
+                show_resume=show_resume,
+                short_description=short_description,
                 # Specific fields
                 journal=_get_latex(d, "journal", mandatory=True),
                 volume=_get_str(d, "volume", mandatory=False),
@@ -155,11 +173,23 @@ def parse_dict(d: Mapping[str, Any]) -> BibEntry:
                 doi=doi,
                 github=github,
                 arxiv=arxiv,
+                show_resume=show_resume,
+                short_description=short_description,
                 # Specific fields
                 institution=_get_latex(d, "institution", mandatory=True),
                 supervisor=supervisor,
             )
         case "misc":
-            return Misc(title=title, author=author, date=date, url=url, doi=doi, github=github, arxiv=arxiv)
+            return Misc(
+                title=title,
+                author=author,
+                date=date,
+                url=url,
+                doi=doi,
+                github=github,
+                arxiv=arxiv,
+                show_resume=show_resume,
+                short_description=short_description,
+            )
         case _:
             raise ValueError(f"Unknown reference type: {kind!r}")

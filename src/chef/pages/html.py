@@ -34,16 +34,16 @@ class Html(Page):
 
     @classmethod
     def load(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
     ) -> tuple[Self, tuple[Node, ...]]:
         if body is None:
             raise ValueError("HTML node requires a body")
         soup = make_soup(body)
-        return cls.load_soup(key, metadata, soup)
+        return cls.load_soup(basic_environment, key, metadata, soup)
 
     @classmethod
     def load_soup(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], soup: BeautifulSoup, *, fill_all_slots: bool = True
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], soup: BeautifulSoup, *, fill_all_slots: bool = True
     ) -> tuple[Self, tuple[Node, ...]]:
         depends_on = metadata.get("depends_on", [])
 
@@ -59,7 +59,7 @@ class Html(Page):
             )
             metadata = FrozenDict(new_metadata)
 
-        slots, nodes_to_add = load_components(soup)
+        slots, nodes_to_add = load_components(basic_environment, soup)
 
         dependencies = frozenset(
             {*(PurePosixPath(dep) for dep in depends_on), *(dep for c, _ in slots for dep in c.dependencies)}

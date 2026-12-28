@@ -5,7 +5,11 @@ url = "https://proceedings.mlr.press/v206/cunningham23a.html"
 arxiv = "2304.05091"
 type = "inproceedings"
 booktitle = "26th International Conference on Artificial Intelligence and Statistics (AISTATS)"
+
 github = "https://github.com/HJakeCunningham/ASVGP"
+short_description = [
+    'We propose a highly scalable method for low-dimensional ($\leq 4$) Gaussian process regression. By exploiting the properties of B-splines, we use them to define a compact basis for a inter-domain inducing point solution which turns most covariance matrices sparse and allows the use of band-diagonal matrix computation.',
+]
 
 [[author]]
 given = "Harry Jake"

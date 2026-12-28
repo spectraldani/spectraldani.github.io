@@ -7,6 +7,10 @@ type = "inproceedings"
 booktitle = "Advances in Neural Information Processing Systems ({NeurIPS})"
 volume = "37"
 
+short_description = [
+    'We propose a two training losses and a corresponding provably correct algorithm enabling the training of GFlowNets in a streaming data setting, without the need to revisit past data. These are then used to devise an alternative VI algorithm employing low-variance gradient estimators. Our proposals are backed by theoretical and empirical analysis.',
+]
+
 [[author]]
 given = "Tiago"
 family = "da Silva"

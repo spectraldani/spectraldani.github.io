@@ -9,6 +9,9 @@ booktitle = "Advances in Neural Information Processing Systems ({NeurIPS})"
 volume = "36"
 
 github = "https://github.com/spectraldani/thindeepgps"
+short_description = [
+      'We propose a new architecture of deep Gaussian processes (DGP) with a focus on supervised dimensionality reduction and interpretability. Our architecture merges the best properties of compositional DGPs with lengthscale mixture DGPs allowing our method to both be described in terms of latent spaces, like traditional DGPs, and in terms of varying lengthscale fields.'
+]
 
 [[author]]
 given = "Daniel Augusto"

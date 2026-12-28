@@ -6,6 +6,12 @@ type = "inproceedings"
 booktitle = "2019 8th Brazilian Conference on Intelligent Systems ({BRACIS})"
 publisher = "{IEEE}"
 
+show_resume = false
+short_description = [
+    "Part of the joint project with Delfos Intelligent Maintenance.",
+    "We propose that models for fault detection should use more specific metrics instead of just regression metric. To support our argument, we evaluated various normal behaviour models and analysed the results by root mean squared error and another task-specific metric."
+]
+
 [[author]]
 given = "Daniel"
 family = "Souza"

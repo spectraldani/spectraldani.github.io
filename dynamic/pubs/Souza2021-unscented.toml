@@ -12,6 +12,9 @@ series = "Proceedings of Machine Learning Research"
 volume = "130"
 
 github = "https://github.com/spectraldani/UnscentedGPLVM"
+short_description = [
+    "We investigated the unscented transformation as a parameter-less alternative to Gauss-Hemite quadrature and Monte Carlo integration for arbitrary kernel Gaussian process latent variable models. We illustrate the applicability of our method with experiments on dimensionality reduction and multistep-ahead prediction with uncertainty propagation.",
+]
 
 [[author]]
 given = "Daniel Augusto"

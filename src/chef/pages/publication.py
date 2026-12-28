@@ -49,7 +49,7 @@ class Publication(Page):
 
     @classmethod
     def load(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None = None
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
     ) -> tuple[Publication, tuple[Node, ...]]:
         dependencies = {PurePosixPath("/people")}
         depends_on = metadata.get("depends_on", [])
@@ -80,7 +80,7 @@ class Publication(Page):
             },
         )
 
-        html_doc, nodes_to_add = Html.load_soup(key / "inner", FrozenDict(), soup)
+        html_doc, nodes_to_add = Html.load_soup(basic_environment, key / "inner", FrozenDict(), soup)
         dependencies.update(html_doc.dependencies)
 
         return cls(

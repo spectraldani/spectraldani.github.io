@@ -7,8 +7,9 @@ from graphlib import TopologicalSorter
 from pathlib import Path, PurePosixPath
 
 import chef.pages.html
-from chef.pages import Node, PythonPage
+from chef.pages import Node, Page, PythonPage
 from chef.pages.environment import Environment
+from chef.pages.node import Skeleton
 from chef.util import FrozenDict
 
 TAG_REGEX = re.compile(r"dani-(.+)")
@@ -54,37 +55,55 @@ def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> 
     vertices: list[Node] = []
     graph: dict[PurePosixPath, set[PurePosixPath]] = defaultdict(set)
     for path in paths:
-        path = path.resolve().relative_to(root)
-        body = None
-        if path.suffix == ".ignore":
-            continue
-        elif path.suffix == ".toml":
-            metadata = tomllib.loads((root / path).read_text(encoding="utf-8"))
-        elif path.suffix == ".py":
-            metadata = {}  # Real metadata will come from the Python file itself when loading
-            body = (root / path).read_text(encoding="utf-8")
-        else:
-            header, body = find_frontmatter(root / path)
-            metadata = tomllib.loads(header)
-
-        # Find the appropriate builder
-        node_class = None
-        if "@type" in metadata:
-            node_class = Node.get_node(metadata["@type"])
-        else:
-            node_class = DEFAULT_TYPES.get(path.suffix)
-            if node_class is None:
-                raise ValueError(f"Unsupported file type: {path.suffix}")
-
+        path = path.resolve()
+        key = "/" / PurePosixPath(path.relative_to(root)).with_suffix("")
         try:
-            key = "/" / PurePosixPath(path).with_suffix("")
-            print("Loading", key)
-            main_node, additionals = node_class.load(key, FrozenDict(metadata), body)
+            body = None
+            if path.suffix == ".ignore":
+                continue
+            elif path.suffix == ".toml":
+                metadata = tomllib.loads(path.read_text(encoding="utf-8"))
+            elif path.suffix == ".py":
+                metadata = {}  # Real metadata will come from the Python file itself when loading
+                body = (root / path).read_text(encoding="utf-8")
+            else:
+                header, body = find_frontmatter(path)
+                metadata = tomllib.loads(header)
+
+            node_type_key = metadata.pop("@type", None)
+            if node_type_key:
+                node_type = Node.get_node(node_type_key)
+            else:
+                node_type = DEFAULT_TYPES.get(path.suffix)
+                if node_type is None:
+                    raise ValueError(f"Unsupported file type: {path.suffix}")
+
+            print("Initializing", key, end="... ", flush=True)
+            if issubclass(node_type, Page):
+                environment.push(Skeleton(key, FrozenDict(metadata), node_type, body))
+                print("Skeleton")
+            else:
+                main_node, additionals = node_type.load(environment, key, FrozenDict(metadata), body)
+                for node in (main_node, *additionals):
+                    vertices.append(node)
+                    environment.push(node)
+                print("Loaded")
         except Exception as e:
-            raise ValueError(f"Failed to load component for {path}") from e
-        for node in (main_node, *additionals):
-            vertices.append(node)
-            environment.push(node)
+            raise ValueError(f"Failed to parse file {path}") from e
+
+    for path in paths:
+        path = path.resolve()
+        key = "/" / PurePosixPath(path.relative_to(root)).with_suffix("")
+        (node,) = environment[key]  # Retrieve the skeleton for this key
+        if isinstance(node, Skeleton):
+            try:
+                print("Hydrating", key)
+                main_node, additionals = node.hydrate(environment)
+            except Exception as e:
+                raise ValueError(f"Failed to hydrate component for {path}") from e
+            for node in (main_node, *additionals):
+                vertices.append(node)
+                environment.push(node)
 
     for node in vertices:
         path = node.key

@@ -5,6 +5,8 @@ date = "2022-12-02"
 type = "workshop"
 booktitle = "NeurIPS Workshop on Gaussian Processes, Spatiotemporal Modeling, and Decision-making Systems"
 
+show_resume = false
+
 [[author]]
 given = "Daniel Augusto"
 prefix = "de"

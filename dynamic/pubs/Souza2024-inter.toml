@@ -4,6 +4,10 @@ date = "2024-04"
 type = "workshop"
 booktitle = "Climate Informatics 2024"
 
+short_description = [
+    'We re-analyse the interpretability of hidden layers in different architectures of deep Gaussian processes. By focusing on the prior covariance of the output gradient, we show that it is a better tool of analysis than lengthscale fields due to its direct physical meaning and by being architecture independent.',
+]
+
 [[author]]
 given = "Daniel Augusto"
 prefix = "de"

@@ -10,6 +10,8 @@ publisher = "PMLR"
 series = "Proceedings of Machine Learning Research"
 volume = "337"
 
+show_resume = false
+
 [[author]]
 given = "Andrea"
 family = "Karlova"

@@ -32,9 +32,10 @@ class PythonPage(Page):
 
     @classmethod
     def load(
-        cls, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
+        cls, basic_environment: Environment, key: PurePosixPath, metadata: FrozenDict[str, Any], body: str | None
     ) -> tuple[Self, tuple[Node, ...]]:
         dyn_module = ModuleType(f"dyn.{'.'.join(key.parts)}")
+        dyn_module.__dict__["_BASIC_ENVIRONMENT_"] = basic_environment
         exec(body or "", dyn_module.__dict__)  # noqa: S102
         extra_nodes = dyn_module.__dict__.get("_EXTRA_NODES_", ())
 

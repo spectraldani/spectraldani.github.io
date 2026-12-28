@@ -50,9 +50,9 @@ def find_frontmatter(path: Path) -> tuple[str, str]:
 DEFAULT_TYPES = {".html": chef.pages.html.Html, ".toml": Node, ".py": PythonPage}
 
 
-def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> Iterable[Path]:
+def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> Iterable[PurePosixPath]:
     vertices: list[Node] = []
-    graph = defaultdict(set)
+    graph: dict[PurePosixPath, set[PurePosixPath]] = defaultdict(set)
     for path in paths:
         path = path.resolve().relative_to(root)
         body = None
@@ -77,7 +77,8 @@ def parse_files(root: Path, paths: Sequence[Path], environment: Environment) -> 
                 raise ValueError(f"Unsupported file type: {path.suffix}")
 
         try:
-            key = PurePosixPath(path).with_suffix("")
+            key = "/" / PurePosixPath(path).with_suffix("")
+            print("Loading", key)
             main_node, additionals = node_class.load(key, FrozenDict(metadata), body)
         except Exception as e:
             raise ValueError(f"Failed to load component for {path}") from e

@@ -18,7 +18,7 @@ class Icon(Component):
     tag: Tag
 
     def __init__(self, name, library, href=None, title=None, label=None, size=None, viewbox=None):
-        super().__init__(dependencies=frozenset((PurePosixPath("assets/icons").joinpath(f"{library}.svg"),)))
+        super().__init__(dependencies=frozenset((PurePosixPath("/assets/icons").joinpath(f"{library}.svg"),)))
         self.size = size if size is not None else "1em"
         self.viewbox = viewbox if viewbox is not None else "24"
 

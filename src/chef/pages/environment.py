@@ -2,7 +2,7 @@ import warnings
 from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 
-from chef.pages.node import Node, resolve
+from chef.pages.node import Node, canon_path
 
 
 class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
@@ -15,7 +15,7 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
     def fetch(self, key: PurePosixPath) -> tuple[tuple[Node, bytes], ...]:
         cursor: Environment | tuple[Node, bytes] = self
 
-        for k in resolve(key):
+        for k in canon_path(key):
             if not isinstance(cursor, Environment):
                 raise KeyError(f"Path {key} conflicts with existing node")
             next_level = cursor._data.get(k)
@@ -28,7 +28,7 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
         return tuple(cursor.recurse())
 
     def push(self, value: Node):
-        parts = tuple(resolve(value.key))
+        parts = tuple(canon_path(value.key))
         cursor: Environment = self
         for k in parts[:-1]:
             match next_level := cursor._data.get(k):
@@ -61,7 +61,7 @@ class Environment(Mapping[PurePosixPath, tuple[Node, ...]]):
             path, cursor = to_explore.pop()
             for key, value in cursor._data.items():
                 if isinstance(value, tuple):
-                    yield path / key
+                    yield "/" / path / key
                 elif isinstance(value, Environment):
                     to_explore.append((path / key, value))
 

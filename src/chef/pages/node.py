@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import importlib
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, ClassVar, Self, TypeGuard
 
@@ -13,8 +12,13 @@ if TYPE_CHECKING:
     from chef.pages.environment import Environment
 
 
-def resolve(path: PurePosixPath) -> Iterable[str]:
-    parts = path.parts if not path.is_absolute() else path.parts[1:]
+def canon_path(path: PurePosixPath, *, base: PurePosixPath | None = None) -> tuple[str, ...]:
+    if base is None:
+        base = PurePosixPath("/")
+    assert base.is_absolute(), "Base path must be absolute"
+    path = base / path if not path.is_absolute() else path
+
+    parts = path.parts[1:]
     resolved = []
     for part in parts:
         match part:
@@ -27,7 +31,7 @@ def resolve(path: PurePosixPath) -> Iterable[str]:
                     raise ValueError(f"Cannot go above root in path {path}")
             case _:
                 resolved.append(part)
-    return resolved
+    return tuple(resolved)
 
 
 class Node:
@@ -40,7 +44,8 @@ class Node:
     dependencies: frozenset[PurePosixPath]
 
     def __init__(self, key: PurePosixPath, metadata: FrozenDict[str, Any], dependencies: frozenset[PurePosixPath]):
-        self.key = PurePosixPath(*resolve(key))
+        assert key.is_absolute(), f"Key ({key}) must be an absolute path"
+        self.key = PurePosixPath("/", *canon_path(key))
         self.metadata = metadata
         self.dependencies = dependencies
 
@@ -49,7 +54,6 @@ class Node:
 
     def hash(self) -> _Hash:
         hasher = hashlib.sha256(usedforsecurity=False)
-        hasher.update(str(self.key).encode("utf-8"))
         for dep in sorted(self.dependencies):
             hasher.update(str(dep).encode("utf-8"))
         import json

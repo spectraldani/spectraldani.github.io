@@ -44,7 +44,7 @@ class Equation(Component):
     def render(self, environment: Environment) -> PageElement:
         (runtime,) = environment[PurePosixPath("/@runtime")]
         output_folder: Path = Path(runtime.metadata["output_folder"])
-        svg_with_header = output_folder.joinpath(self.key).with_suffix(".svg").read_bytes()
+        svg_with_header = output_folder.joinpath(self.key.relative_to("/")).with_suffix(".svg").read_bytes()
 
         # Extract the depth and height from the base64-encoded header in the SVG file
         header = base64.b64decode(svg_with_header[5 : 5 + 12])

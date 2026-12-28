@@ -1,0 +1,29 @@
+:root {
+    --color-sky: #53a28c;
+    --color-link: #14745e;
+}
+
+div#author img {
+    width: 48px;
+    border-radius: 100%;
+    float: left;
+    margin-right: 10px;
+}
+
+div#author > div {
+    display: flex;
+    flex-direction: column;
+    height: 48px;
+}
+
+main h1.title {
+    margin-bottom: 0.5em;
+}
+
+/* Keep in sync with sidebar.css */
+@media screen and (max-width: 1048px) {
+    div#box-header {
+        border-top: none;
+        padding-top: 0;
+    }
+}
